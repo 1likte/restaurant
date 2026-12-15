@@ -160,7 +160,7 @@ export default function HomePage() {
       : signatureDishes;
 
   return (
-    <div className="min-h-screen bg-[#171310] text-[#FFF1DC] relative">
+    <div className="min-h-screen w-full max-w-[100vw] overflow-x-clip bg-[#171310] text-[#FFF1DC] relative">
       {/* 0. Cinematic Rising-Sun Intro Loader */}
       {sec.loader && (
         <KalkanLoader brandName={brandName} brandSubtitle={brandSubtitle} />

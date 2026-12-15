@@ -254,17 +254,18 @@ export default function KalkanHeroConveyor({
 
   return (
     <>
-      {/* Soy Sauce Wipe Overlay */}
-      <div
-        ref={soyRef}
-        aria-hidden="true"
-        className="fixed top-0 bottom-0 -left-[15%] w-[130%] z-[90] pointer-events-none"
-        style={{
-          transform: 'translateX(-110%)',
-          background:
-            'linear-gradient(90deg, transparent, #2b0f08 18%, #140603 50%, #2b0f08 82%, transparent)',
-        }}
-      />
+      {/* Soy Sauce Wipe Overlay (clipped cleanly inside viewport so mobile never overflows horizontally) */}
+      <div aria-hidden="true" className="fixed inset-0 z-[90] overflow-hidden pointer-events-none">
+        <div
+          ref={soyRef}
+          className="absolute top-0 bottom-0 -left-[15%] w-[130%]"
+          style={{
+            transform: 'translateX(-110%)',
+            background:
+              'linear-gradient(90deg, transparent, #2b0f08 18%, #140603 50%, #2b0f08 82%, transparent)',
+          }}
+        />
+      </div>
 
       <section
         id="hero"

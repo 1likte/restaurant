@@ -57,24 +57,24 @@ export default function Navbar({
   return (
     <>
       <header
-        className={`fixed top-0 inset-x-0 z-50 h-16 sm:h-20 select-none transition-all duration-500 ${
+        className={`fixed top-0 inset-x-0 w-full max-w-[100vw] overflow-hidden z-50 h-16 sm:h-20 select-none transition-all duration-500 ${
           scrolled
             ? 'bg-[#171310]/85 backdrop-blur-xl border-b border-[#C5A46D]/25 shadow-[0_8px_32px_rgba(0,0,0,0.6)]'
             : 'bg-gradient-to-b from-[#171310]/80 to-transparent border-b border-transparent'
         }`}
       >
-        <div className="w-full px-4 sm:px-6 lg:px-10 h-full flex items-center justify-between gap-3">
-          {/* Brand Wordmark (clean, no Japanese symbol) */}
+        <div className="w-full px-3 sm:px-6 lg:px-10 h-full flex items-center justify-between gap-2 sm:gap-3">
+          {/* Brand Wordmark (clean, fits 320px+ screens without pushing right buttons off) */}
           <Link
             href="/"
-            className="flex items-center group shrink-0"
+            className="flex items-center group min-w-0 flex-1 lg:flex-initial"
             aria-label={brandName}
           >
-            <div className="flex flex-col leading-none">
-              <span className="font-jp font-black text-sm sm:text-base tracking-[0.22em] text-[#FFF1DC] group-hover:text-[#C5A46D] transition-colors">
+            <div className="flex flex-col leading-none min-w-0">
+              <span className="font-jp font-black text-[12px] sm:text-base tracking-[0.1em] sm:tracking-[0.22em] text-[#FFF1DC] group-hover:text-[#C5A46D] transition-colors truncate">
                 {brandName}
               </span>
-              <span className="text-[9px] tracking-[0.3em] uppercase text-[#C5A46D]/80 mt-0.5 hidden sm:block">
+              <span className="text-[9px] tracking-[0.28em] uppercase text-[#C5A46D]/80 mt-0.5 hidden sm:block truncate">
                 {brandSubtitle}
               </span>
             </div>
@@ -106,13 +106,13 @@ export default function Navbar({
           )}
 
           {/* Right Actions */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {onSearchClick && (
               <button
                 type="button"
                 onClick={onSearchClick}
                 aria-label="Search menu"
-                className="p-2 rounded-full border border-[#C5A46D]/25 bg-[#171310]/60 text-[#FFF1DC]/80 hover:text-[#C5A46D] hover:border-[#C5A46D]/60 transition-all"
+                className="w-9 h-9 sm:w-auto sm:h-auto sm:p-2 rounded-full border border-[#C5A46D]/25 bg-[#171310]/60 text-[#FFF1DC]/80 hover:text-[#C5A46D] hover:border-[#C5A46D]/60 flex items-center justify-center transition-all shrink-0"
               >
                 <Search className="w-4 h-4" />
               </button>
@@ -122,7 +122,7 @@ export default function Navbar({
               <button
                 type="button"
                 onClick={onReserveClick}
-                className="hidden md:flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#C5A46D]/40 bg-[#171310]/60 hover:bg-[#C5A46D]/15 text-[#FFF1DC] text-xs font-semibold tracking-wider transition-all"
+                className="hidden md:flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#C5A46D]/40 bg-[#171310]/60 hover:bg-[#C5A46D]/15 text-[#FFF1DC] text-xs font-semibold tracking-wider transition-all shrink-0"
               >
                 <Sparkles className="w-3.5 h-3.5 text-[#C5A46D]" />
                 <span>Reserve</span>
@@ -134,7 +134,7 @@ export default function Navbar({
               type="button"
               id="cart-button"
               onClick={() => setIsCartOpen(true)}
-              className="relative flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#A52A32] hover:bg-[#be313a] border border-[#C5A46D]/60 text-[#FFF1DC] text-xs font-semibold tracking-wider shadow-[0_6px_24px_rgba(165,42,50,0.45)] transition-all active:scale-95"
+              className="relative flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 h-9 sm:h-auto sm:py-2 rounded-full bg-[#A52A32] hover:bg-[#be313a] border border-[#C5A46D]/60 text-[#FFF1DC] text-xs font-semibold tracking-wider shadow-[0_6px_24px_rgba(165,42,50,0.45)] transition-all active:scale-95 shrink-0"
               aria-label="Open order cart"
             >
               <ShoppingBag className="w-4 h-4 text-[#FFF1DC]" />
@@ -158,10 +158,10 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-full bg-[#171310]/80 border border-[#C5A46D]/30 text-[#FFF1DC]"
+              className="lg:hidden w-9 h-9 rounded-full bg-[#171310]/85 border border-[#C5A46D]/45 text-[#FFF1DC] flex items-center justify-center shrink-0"
               aria-label="Toggle menu"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <MenuIcon className="w-5 h-5" />}
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <MenuIcon className="w-4 h-4" />}
             </button>
           </div>
         </div>
