@@ -771,9 +771,9 @@ export default function AdminContentPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl max-h-[85vh] bg-[#14141b] border border-brand-gold/40 rounded-3xl p-6 flex flex-col gap-4 shadow-2xl"
+            className="w-full max-w-5xl h-[86vh] bg-[#14141b] border border-brand-gold/40 rounded-3xl p-6 flex flex-col gap-4 shadow-2xl"
           >
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center justify-between gap-3 shrink-0">
               <div>
                 <h3 className="font-serif text-lg font-bold text-white">
                   {pickerMode === 'add'
@@ -795,7 +795,7 @@ export default function AdminContentPage() {
               </button>
             </div>
 
-            <div className="relative">
+            <div className="relative shrink-0">
               <Search className="w-4 h-4 text-brand-gold absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
@@ -807,82 +807,84 @@ export default function AdminContentPage() {
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 overflow-y-auto pr-1">
-              {filteredPickerProducts.map((prod) => {
-                const alreadyInShowcase = dishes.some((d) => d.name === prod.name);
-                return (
-                  <div
-                    key={prod.id}
-                    className="bg-[#0c0c10] border border-white/10 hover:border-brand-gold/60 rounded-2xl overflow-hidden flex flex-col"
-                  >
-                    <div className="aspect-[16/10] w-full bg-black overflow-hidden relative">
-                      <img
-                        src={prod.image}
-                        alt={prod.name}
-                        className="w-full h-full object-cover"
-                      />
-                      {alreadyInShowcase && (
-                        <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-green-600 text-white text-[10px] font-bold">
-                          Vitrinde ✓
-                        </span>
-                      )}
-                    </div>
-                    <div className="p-3 flex-1 flex flex-col gap-2">
-                      <div>
-                        <p className="font-bold text-xs text-white line-clamp-1">{prod.name}</p>
-                        <p className="text-[11px] text-brand-gold font-semibold">
-                          €{(prod.discountPrice ?? prod.price).toFixed(2)}
-                        </p>
-                      </div>
-                      <div className="flex flex-col gap-1.5 mt-auto">
-                        {pickerMode === 'add' ? (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              addProductFromMenu(prod);
-                              setPickerMode(null);
-                            }}
-                            className="w-full py-2 px-2.5 rounded-lg bg-brand-gold text-black font-bold text-[11px] hover:bg-yellow-400 flex items-center justify-center gap-1"
-                          >
-                            <Plus className="w-3.5 h-3.5" />
-                            <span>Vitrine Ekle</span>
-                          </button>
-                        ) : (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                updateDish(pickerMode, {
-                                  image: prod.image,
-                                  name: prod.name,
-                                  description: prod.description,
-                                  price: prod.discountPrice ?? prod.price,
-                                  pieces: prod.weight || '1 portion',
-                                });
-                                setPickerMode(null);
-                              }}
-                              className="w-full py-1.5 px-2.5 rounded-lg bg-brand-gold text-black font-bold text-[11px] hover:bg-yellow-400 flex items-center justify-center gap-1"
-                            >
-                              <Check className="w-3.5 h-3.5" />
-                              <span>Resim + Bilgiyi Aktar</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                updateDish(pickerMode, { image: prod.image });
-                                setPickerMode(null);
-                              }}
-                              className="w-full py-1.5 px-2.5 rounded-lg bg-white/10 hover:bg-white/15 text-white font-semibold text-[11px]"
-                            >
-                              Sadece Resmi Kullan
-                            </button>
-                          </>
+            <div className="flex-1 min-h-0 overflow-y-auto pr-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-2">
+                {filteredPickerProducts.map((prod) => {
+                  const alreadyInShowcase = dishes.some((d) => d.name === prod.name);
+                  return (
+                    <div
+                      key={prod.id}
+                      className="bg-[#0c0c10] border border-white/10 hover:border-brand-gold/60 rounded-2xl overflow-hidden flex flex-col"
+                    >
+                      <div className="h-44 w-full shrink-0 bg-black overflow-hidden relative">
+                        <img
+                          src={prod.image}
+                          alt={prod.name}
+                          className="w-full h-full object-cover object-center"
+                        />
+                        {alreadyInShowcase && (
+                          <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-green-600 text-white text-[10px] font-bold">
+                            Vitrinde ✓
+                          </span>
                         )}
                       </div>
+                      <div className="p-3.5 flex-1 flex flex-col gap-2.5">
+                        <div>
+                          <p className="font-bold text-xs text-white line-clamp-1">{prod.name}</p>
+                          <p className="text-[11px] text-brand-gold font-semibold">
+                            €{(prod.discountPrice ?? prod.price).toFixed(2)}
+                          </p>
+                        </div>
+                        <div className="flex flex-col gap-1.5 mt-auto">
+                          {pickerMode === 'add' ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                addProductFromMenu(prod);
+                                setPickerMode(null);
+                              }}
+                              className="w-full py-2 px-2.5 rounded-lg bg-brand-gold text-black font-bold text-[11px] hover:bg-yellow-400 flex items-center justify-center gap-1"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                              <span>Vitrine Ekle</span>
+                            </button>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  updateDish(pickerMode, {
+                                    image: prod.image,
+                                    name: prod.name,
+                                    description: prod.description,
+                                    price: prod.discountPrice ?? prod.price,
+                                    pieces: prod.weight || '1 portion',
+                                  });
+                                  setPickerMode(null);
+                                }}
+                                className="w-full py-1.5 px-2.5 rounded-lg bg-brand-gold text-black font-bold text-[11px] hover:bg-yellow-400 flex items-center justify-center gap-1"
+                              >
+                                <Check className="w-3.5 h-3.5" />
+                                <span>Resim + Bilgiyi Aktar</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  updateDish(pickerMode, { image: prod.image });
+                                  setPickerMode(null);
+                                }}
+                                className="w-full py-1.5 px-2.5 rounded-lg bg-white/10 hover:bg-white/15 text-white font-semibold text-[11px]"
+                              >
+                                Sadece Resmi Kullan
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
