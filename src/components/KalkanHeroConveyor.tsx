@@ -283,14 +283,14 @@ export default function KalkanHeroConveyor({
         <div
           key={`ghost-${safeIdx}`}
           aria-hidden="true"
-          className={`absolute left-1/2 top-[31%] sm:top-[29%] -translate-x-1/2 -translate-y-1/2 z-[3] font-jp font-black whitespace-nowrap pointer-events-none select-none transition-all duration-700 ${
+          className={`absolute left-1/2 top-[48%] sm:top-[29%] -translate-x-1/2 -translate-y-1/2 z-[3] font-jp font-black whitespace-nowrap pointer-events-none select-none transition-all duration-700 ${
             textSwitching ? 'opacity-0 scale-95' : 'opacity-100 scale-100'
           }`}
           style={{
-            fontSize: `clamp(1.9rem, ${ghostVw}vw, 7.5rem)`,
+            fontSize: `clamp(1.8rem, ${ghostVw}vw, 7.5rem)`,
             lineHeight: 0.95,
             letterSpacing: '0.05em',
-            maxWidth: '58vw',
+            maxWidth: '88vw',
             textAlign: 'center',
             color: 'color-mix(in srgb, var(--c3) 14%, transparent)',
             WebkitTextStroke: '1.5px color-mix(in srgb, var(--c3) 42%, transparent)',
@@ -324,36 +324,36 @@ export default function KalkanHeroConveyor({
 
         {/* Dish Info HUD (Top Left) */}
         <div
-          className={`absolute left-[5vw] right-[5vw] top-[84px] sm:top-[104px] max-w-[560px] z-30 pointer-events-none transition-all duration-300 ${
+          className={`absolute left-[5vw] right-[5vw] top-[72px] sm:top-[104px] max-w-[540px] z-30 pointer-events-none transition-all duration-300 ${
             textSwitching ? 'opacity-0 translate-y-2.5' : 'opacity-100 translate-y-0'
           }`}
         >
-          <div className="flex items-center gap-3 mb-2">
-            <span className="text-[11px] font-semibold tracking-[0.26em] uppercase text-[#C5A46D]">
+          <div className="flex items-center gap-2.5 sm:gap-3 mb-1.5 sm:mb-2">
+            <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.22em] sm:tracking-[0.26em] uppercase text-[#C5A46D] truncate">
               {tagline}
             </span>
-            <span className="font-jp text-xs text-[#FFF1DC]/60 border-l border-[#C5A46D]/40 pl-3">
+            <span className="font-jp text-[11px] sm:text-xs text-[#FFF1DC]/60 border-l border-[#C5A46D]/40 pl-2.5 sm:pl-3 shrink-0">
               {currentDish.jp}
             </span>
           </div>
 
           <h1
-            className="font-jp font-black text-[clamp(2.2rem,6.5vw,4.8rem)] leading-[1.02] tracking-tight mb-3 drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)]"
+            className="font-jp font-black text-[clamp(1.9rem,8vw,4.8rem)] leading-[1.02] tracking-tight mb-2 sm:mb-3 drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)]"
             style={{ color: 'var(--c3)' }}
           >
             {currentDish.name}
           </h1>
 
-          <p className="text-sm sm:text-base text-[#FFF1DC]/85 max-w-[44ch] leading-relaxed">
+          <p className="text-xs sm:text-base text-[#FFF1DC]/85 max-w-[44ch] leading-relaxed line-clamp-2 sm:line-clamp-none">
             {currentDish.description}
           </p>
 
           {/* Ingredient Pills */}
-          <div className="flex flex-wrap gap-1.5 mt-3.5">
-            {currentDish.ingredients.map((ing) => (
+          <div className="flex flex-wrap gap-1.5 mt-2.5 sm:mt-3.5">
+            {currentDish.ingredients.slice(0, 4).map((ing) => (
               <span
                 key={ing}
-                className="px-3 py-0.5 rounded-full text-[11px] font-medium tracking-wide backdrop-blur-sm bg-black/20"
+                className="px-2.5 sm:px-3 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium tracking-wide backdrop-blur-sm bg-black/20"
                 style={{
                   border: '1px solid color-mix(in srgb, var(--c3) 65%, transparent)',
                   color: 'var(--c3)',
@@ -365,11 +365,11 @@ export default function KalkanHeroConveyor({
           </div>
 
           {/* CTA Buttons */}
-          <div className="flex flex-wrap items-center gap-2.5 mt-5 pointer-events-auto">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 mt-3.5 sm:mt-5 pointer-events-auto">
             <button
               type="button"
               onClick={handleOrderCurrent}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold tracking-[0.15em] uppercase transition-all hover:scale-105 active:scale-95 shadow-[0_8px_28px_rgba(0,0,0,0.45)]"
+              className="flex items-center gap-1.5 sm:gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-bold tracking-[0.14em] uppercase transition-all hover:scale-105 active:scale-95 shadow-[0_8px_28px_rgba(0,0,0,0.45)]"
               style={{
                 background: 'var(--c3)',
                 color: 'var(--c1)',
@@ -377,7 +377,7 @@ export default function KalkanHeroConveyor({
             >
               {justAdded ? (
                 <>
-                  <Check className="w-4 h-4" />
+                  <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   <span>Added!</span>
                 </>
               ) : (
@@ -391,7 +391,7 @@ export default function KalkanHeroConveyor({
             <button
               type="button"
               onClick={onViewMenu}
-              className="px-4 py-2.5 rounded-full text-xs font-semibold tracking-[0.14em] uppercase bg-black/35 hover:bg-black/55 backdrop-blur-md transition-all"
+              className="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-semibold tracking-[0.13em] uppercase bg-black/35 hover:bg-black/55 backdrop-blur-md transition-all"
               style={{
                 border: '1px solid color-mix(in srgb, var(--c3) 70%, transparent)',
                 color: 'var(--c3)',
@@ -459,7 +459,7 @@ export default function KalkanHeroConveyor({
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
-          className="absolute inset-x-0 bottom-0 h-[56svh] cursor-grab active:cursor-grabbing z-10 touch-pan-y"
+          className="absolute inset-x-0 bottom-0 h-[48svh] sm:h-[56svh] cursor-grab active:cursor-grabbing z-10 touch-pan-y"
         >
           {dishes.map((dish, i) => (
             <div
@@ -482,7 +482,7 @@ export default function KalkanHeroConveyor({
         </div>
 
         {/* Bottom Conveyor Controls */}
-        <div className="absolute bottom-5 inset-x-0 z-40 flex items-center justify-center gap-4">
+        <div className="absolute bottom-[calc(14px+env(safe-area-inset-bottom,0px))] inset-x-0 z-40 flex items-center justify-center gap-3 sm:gap-4 px-3">
           <button
             type="button"
             onClick={() => go(-1)}

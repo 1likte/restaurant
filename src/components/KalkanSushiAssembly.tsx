@@ -103,9 +103,9 @@ export default function KalkanSushiAssembly({
     <section
       id="asm"
       ref={secRef}
-      className="relative h-[300vh] bg-[#120e0c]"
+      className="relative h-[240vh] sm:h-[300vh] bg-[#120e0c]"
     >
-      <div className="sticky top-0 h-[100svh] flex flex-col items-center justify-center px-[5vw] text-center overflow-hidden">
+      <div className="sticky top-0 h-[100svh] flex flex-col items-center justify-center px-4 sm:px-[5vw] pt-14 sm:pt-0 text-center overflow-hidden">
         <p className="text-[11px] uppercase tracking-[0.35em] text-[#C5A46D] mb-2">
           Scroll to Assemble · Click Any Layer
         </p>
@@ -170,7 +170,7 @@ export default function KalkanSushiAssembly({
         </div>
 
         {/* Interactive Layer Pills */}
-        <div className="flex flex-wrap items-center justify-center gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
           {LAYERS.map((layer, i) => {
             const active = i === shownIdx;
             return (
@@ -180,7 +180,7 @@ export default function KalkanSushiAssembly({
                 onMouseEnter={() => setManualLayer(i)}
                 onMouseLeave={() => setManualLayer(null)}
                 onClick={() => setManualLayer(manualLayer === i ? null : i)}
-                className={`px-3.5 py-1.5 rounded-full text-xs tracking-wider transition-all border ${
+                className={`px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs tracking-wider transition-all border ${
                   active
                     ? 'bg-[#C5A46D] text-[#171310] border-[#C5A46D] font-bold scale-105'
                     : 'bg-white/5 text-[#FFF1DC]/70 border-[#C5A46D]/25 hover:border-[#C5A46D]/60'

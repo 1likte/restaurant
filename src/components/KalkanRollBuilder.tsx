@@ -294,7 +294,7 @@ export default function KalkanRollBuilder({
             {/* Photorealistic Studio Plate Preview */}
             <div
               ref={rollRef}
-              className={`relative w-60 h-60 my-4 rounded-full p-2 transition-transform duration-300 ${
+              className={`relative w-48 h-48 sm:w-60 sm:h-60 my-4 rounded-full p-2 transition-transform duration-300 ${
                 pulse ? 'scale-105' : 'scale-100'
               }`}
               style={{

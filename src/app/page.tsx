@@ -455,7 +455,7 @@ export default function HomePage() {
         <button
           type="button"
           onClick={() => setIsCartOpen(true)}
-          className="fixed right-5 bottom-5 z-40 flex items-center gap-2.5 px-5 py-3 rounded-full bg-[#A52A32] hover:bg-[#be313a] border border-[#C5A46D] text-[#FFF1DC] font-bold text-xs tracking-wider shadow-[0_12px_32px_rgba(0,0,0,0.65)] transition-transform hover:scale-105 active:scale-95"
+          className="fixed right-4 sm:right-5 bottom-[calc(14px+env(safe-area-inset-bottom,0px))] z-40 flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-full bg-[#A52A32] hover:bg-[#be313a] border border-[#C5A46D] text-[#FFF1DC] font-bold text-xs tracking-wider shadow-[0_12px_32px_rgba(0,0,0,0.65)] transition-transform hover:scale-105 active:scale-95"
         >
           <ShoppingBag className="w-4 h-4" />
           <span>

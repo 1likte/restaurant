@@ -96,19 +96,19 @@ export default function KalkanHorizontalMenu({
                 }}
                 className={`w-screen flex-none h-[100svh] flex flex-col-reverse md:flex-row ${
                   rev ? 'md:flex-row-reverse' : ''
-                } items-center justify-center md:justify-between px-[7vw] gap-6 md:gap-[4vw] text-center md:text-left`}
+                } items-center justify-center md:justify-between px-5 sm:px-[7vw] pt-16 pb-16 md:py-0 gap-4 sm:gap-6 md:gap-[4vw] text-center md:text-left`}
               >
                 <div className="max-w-[540px]">
-                  <div className="flex items-center justify-center md:justify-start gap-3 text-xs tracking-[0.3em] uppercase opacity-75">
+                  <div className="flex items-center justify-center md:justify-start gap-3 text-[10px] sm:text-xs tracking-[0.26em] sm:tracking-[0.3em] uppercase opacity-75">
                     <span>{String(i + 1).padStart(2, '0')} / SIGNATURE</span>
                     <span className="font-jp">{dish.jp}</span>
                   </div>
 
-                  <h2 className="font-jp font-black text-[clamp(2rem,5.2vw,4.8rem)] leading-[1] my-3 break-words">
+                  <h2 className="font-jp font-black text-[clamp(1.75rem,5.2vw,4.8rem)] leading-[1] my-2 sm:my-3 break-words">
                     {dish.name}
                   </h2>
 
-                  <p className="text-sm sm:text-base opacity-90 leading-relaxed max-w-[44ch] mx-auto md:mx-0">
+                  <p className="text-xs sm:text-base opacity-90 leading-relaxed max-w-[44ch] mx-auto md:mx-0 line-clamp-3 sm:line-clamp-none">
                     {dish.description}
                   </p>
 
@@ -147,7 +147,7 @@ export default function KalkanHorizontalMenu({
 
                 {/* Plate Visual with subtle hover lift */}
                 <div
-                  className="w-[56vw] sm:w-[44vw] md:w-[min(38vw,420px)] aspect-square flex-none transition-transform duration-700 hover:scale-105 hover:rotate-6 cursor-pointer"
+                  className="w-[52vw] max-w-[230px] sm:max-w-none sm:w-[44vw] md:w-[min(38vw,420px)] aspect-square flex-none transition-transform duration-700 hover:scale-105 hover:rotate-6 cursor-pointer"
                   style={{ filter: 'drop-shadow(0 30px 32px rgba(0,0,0,0.65))' }}
                   onClick={() => handleAdd(i)}
                   title="Click to add to order"

@@ -142,7 +142,7 @@ export default function KalkanTempleTour({
     <section
       id="tour"
       ref={sectionRef}
-      className="relative h-[460vh] bg-[#0d0a08]"
+      className="relative h-[320vh] sm:h-[460vh] bg-[#0d0a08]"
     >
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#0d0a08]">
         {/* Scroll-Scrubbed Full-Bleed Cinema Video */}
@@ -208,7 +208,7 @@ export default function KalkanTempleTour({
         </div>
 
         {/* Bottom-Left Progress Rail & Skip Button (keeps bottom-right clear for floating cart pill) */}
-        <div className="absolute bottom-4 left-5 z-30 flex items-center gap-3 pointer-events-none">
+        <div className="absolute bottom-[calc(14px+env(safe-area-inset-bottom,0px))] left-4 sm:left-5 z-30 flex items-center gap-2.5 sm:gap-3 pointer-events-none">
           <div className="h-1 w-32 sm:w-44 rounded-full bg-white/20 overflow-hidden">
             <div ref={barRef} className="h-full bg-[#C5A46D] rounded-full w-0" />
           </div>

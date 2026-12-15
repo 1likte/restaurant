@@ -27,7 +27,7 @@
     --gold: #C5A46D;
     --cream: #FFF1DC;
     --moss: #52634B;
-    --ps: clamp(195px, 56vw, 480px);
+    --ps: clamp(168px, 50vw, 460px);
   }
 
   body {

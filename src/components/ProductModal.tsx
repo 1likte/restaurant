@@ -123,7 +123,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
         />
 
         {/* Wide Split Luxury Modal */}
-        <div className="relative bg-[#171310] border border-[#C5A46D]/35 rounded-3xl max-w-5xl w-full max-h-[92vh] overflow-hidden grid grid-cols-1 md:grid-cols-12 shadow-[0_32px_90px_rgba(0,0,0,0.85)] z-10">
+        <div className="relative bg-[#171310] border border-[#C5A46D]/35 rounded-3xl max-w-5xl w-full max-h-[92svh] overflow-y-auto md:overflow-hidden grid grid-cols-1 md:grid-cols-12 shadow-[0_32px_90px_rgba(0,0,0,0.85)] z-10">
           {/* Close Button */}
           <button
             type="button"
@@ -138,7 +138,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
           <div
             onClick={() => setFullscreenImage(true)}
             title="Click for fullscreen HD photo"
-            className="relative md:col-span-6 min-h-[290px] sm:min-h-[360px] md:min-h-[560px] bg-[#0e0b09] overflow-hidden group cursor-zoom-in"
+            className="relative md:col-span-6 h-[240px] sm:h-[320px] md:h-auto md:min-h-[560px] bg-[#0e0b09] overflow-hidden group cursor-zoom-in shrink-0"
           >
             <img
               src={product.image}
@@ -191,8 +191,8 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
           </div>
 
           {/* RIGHT: Details, Options, Extras & Order Action */}
-          <div className="md:col-span-6 flex flex-col max-h-[60vh] md:max-h-[92vh]">
-            <div className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-5">
+          <div className="md:col-span-6 flex flex-col md:max-h-[92vh]">
+            <div className="flex-1 md:overflow-y-auto p-5 sm:p-8 space-y-5">
               {/* Header Title & Price */}
               <div className="pr-8">
                 <span className="text-[10px] uppercase tracking-[0.28em] text-[#C5A46D]">

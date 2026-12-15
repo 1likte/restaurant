@@ -80,13 +80,13 @@ export default function KalkanFinale({
         <button
           type="button"
           onClick={onReserveClick}
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#171310]/95 hover:bg-[#A52A32] border border-[#C5A46D]/80 text-[#FFF1DC] flex flex-col items-center justify-center gap-1 shadow-[0_0_45px_rgba(0,0,0,0.85)] transition-all hover:scale-105 active:scale-95"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-20 h-20 sm:w-28 sm:h-28 rounded-full bg-[#171310]/95 hover:bg-[#A52A32] border border-[#C5A46D]/80 text-[#FFF1DC] flex flex-col items-center justify-center gap-0.5 sm:gap-1 shadow-[0_0_45px_rgba(0,0,0,0.85)] transition-all hover:scale-105 active:scale-95"
         >
-          <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-[#C5A46D]" />
-          <span className="font-jp font-bold text-[11px] sm:text-xs tracking-widest uppercase">
+          <Calendar className="w-3.5 h-3.5 sm:w-5 sm:h-5 text-[#C5A46D]" />
+          <span className="font-jp font-bold text-[10px] sm:text-xs tracking-widest uppercase">
             Reserve
           </span>
-          <span className="text-[9px] sm:text-[10px] text-[#FFF1DC]/65">Book a table</span>
+          <span className="text-[8px] sm:text-[10px] text-[#FFF1DC]/65">Book a table</span>
         </button>
       </div>
 
