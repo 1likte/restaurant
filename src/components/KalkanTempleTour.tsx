@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ShoppingBag, UtensilsCrossed } from 'lucide-react';
+import { ChevronDown, Play, Pause, ShoppingBag, UtensilsCrossed } from 'lucide-react';
 import { SignatureDish } from '@/lib/kalkan-plates';
 
 interface KalkanTempleTourProps {
@@ -27,84 +27,89 @@ export default function KalkanTempleTour({
   const hintRef = useRef<HTMLDivElement>(null);
 
   const [captionText, setCaptionText] = useState('Beyond the garden…');
-  const [videoReady, setVideoReady] = useState(false);
+  const [autoPlaying, setAutoPlaying] = useState(false);
+  const autoPlayingRef = useRef(false);
 
-  // Smooth scroll-scrubbing engine
+  useEffect(() => {
+    autoPlayingRef.current = autoPlaying;
+  }, [autoPlaying]);
+
   useEffect(() => {
     const video = videoRef.current;
     const sec = sectionRef.current;
     if (!video || !sec) return;
 
-    let duration = 0;
+    let duration = video.duration && !Number.isNaN(video.duration) ? video.duration : 0;
     let targetProgress = 0;
     let smoothProgress = 0;
+    let isSeeking = false;
+    let lastSeekTs = 0;
+    let primed = false;
+    let inView = false;
     let rafId = 0;
 
-    const handleLoaded = () => {
-      if (video.duration && !Number.isNaN(video.duration)) {
+    const readDuration = () => {
+      if (video.duration && !Number.isNaN(video.duration) && Number.isFinite(video.duration)) {
         duration = video.duration;
-        setVideoReady(true);
-        // Prime the first frame immediately
-        try {
-          video.pause();
-          video.currentTime = Math.max(0.01, targetProgress * duration);
-        } catch {
-          // ignore initial seek error before buffer ready
-        }
       }
     };
 
-    if (video.readyState >= 1) {
-      handleLoaded();
-    }
-    video.addEventListener('loadedmetadata', handleLoaded);
-    video.addEventListener('canplay', handleLoaded);
+    const onSeeked = () => {
+      isSeeking = false;
+    };
 
-    // Ensure mobile Safari/Chrome loads frames cleanly
-    video.load();
+    // Prime hardware video decoder on first user gesture (fixes mobile & Chrome stalled scrub)
+    const primeVideo = () => {
+      if (primed) return;
+      primed = true;
+      const p = video.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          if (!autoPlayingRef.current) {
+            video.pause();
+          }
+          readDuration();
+        }).catch(() => {
+          primed = false;
+        });
+      }
+    };
+
+    video.addEventListener('loadedmetadata', readDuration);
+    video.addEventListener('durationchange', readDuration);
+    video.addEventListener('canplay', readDuration);
+    video.addEventListener('seeked', onSeeked);
+
+    window.addEventListener('touchstart', primeVideo, { passive: true });
+    window.addEventListener('pointerdown', primeVideo, { passive: true });
+    window.addEventListener('wheel', primeVideo, { passive: true });
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+      },
+      { rootMargin: '250px 0px 250px 0px' }
+    );
+    io.observe(sec);
 
     const readScroll = () => {
       const r = sec.getBoundingClientRect();
       targetProgress = clamp(-r.top / Math.max(1, r.height - window.innerHeight));
     };
 
-    const tick = () => {
-      // Smoothly interpolate toward scroll target
-      smoothProgress += (targetProgress - smoothProgress) * 0.14;
-      if (Math.abs(targetProgress - smoothProgress) < 0.0004) {
-        smoothProgress = targetProgress;
-      }
-
-      // Scrub video frame without overwhelming the decoder
-      if (duration > 0 && !video.seeking) {
-        const desiredTime = clamp(smoothProgress, 0, 0.998) * duration;
-        if (Math.abs(video.currentTime - desiredTime) > 0.018) {
-          try {
-            video.currentTime = desiredTime;
-          } catch {
-            // ignore seek exception
-          }
-        }
-      }
-
-      // Update progress bar
+    const updateUI = (prog: number) => {
       if (barRef.current) {
-        barRef.current.style.width = `${(smoothProgress * 100).toFixed(1)}%`;
+        barRef.current.style.width = `${(prog * 100).toFixed(1)}%`;
       }
-
-      // Fade out initial scroll hint once user starts scrolling
       if (hintRef.current) {
-        hintRef.current.style.opacity = clamp(1 - smoothProgress * 12).toFixed(3);
+        hintRef.current.style.opacity = clamp(1 - prog * 12).toFixed(3);
       }
-
-      // Reveal CTA buttons near the table at the end of the video
       if (ctaRef.current) {
-        const ctaOp = clamp((smoothProgress - 0.84) / 0.1);
+        const ctaOp = clamp((prog - 0.84) / 0.1);
         ctaRef.current.style.opacity = ctaOp.toFixed(3);
-        ctaRef.current.style.pointerEvents = smoothProgress > 0.86 ? 'auto' : 'none';
+        ctaRef.current.style.pointerEvents = prog > 0.86 ? 'auto' : 'none';
       }
 
-      // Dynamic story captions synced to scroll progress
       const CAPS: [number, string][] = [
         [0, 'Beyond the garden…'],
         [0.24, 'Through the autumn courtyard'],
@@ -114,11 +119,46 @@ export default function KalkanTempleTour({
       ];
       let nextCap = CAPS[0][1];
       for (const [threshold, text] of CAPS) {
-        if (smoothProgress >= threshold) nextCap = text;
+        if (prog >= threshold) nextCap = text;
       }
       setCaptionText((prev) => (prev === nextCap ? prev : nextCap));
+    };
 
+    const tick = (now: number) => {
       rafId = requestAnimationFrame(tick);
+      if (!inView) return;
+
+      readDuration();
+
+      if (autoPlayingRef.current) {
+        const prog = duration > 0 ? clamp(video.currentTime / duration) : 0;
+        smoothProgress = prog;
+        updateUI(prog);
+        return;
+      }
+
+      // Smooth interpolation toward scroll position
+      smoothProgress += (targetProgress - smoothProgress) * 0.16;
+      if (Math.abs(targetProgress - smoothProgress) < 0.0005) {
+        smoothProgress = targetProgress;
+      }
+
+      // Seek-gated decoding: never overwhelm the video decoder with overlapping seeks
+      if (duration > 0 && !isSeeking && !video.seeking && now - lastSeekTs >= 36) {
+        const desiredTime = clamp(smoothProgress, 0, 0.996) * duration;
+        const diff = Math.abs(video.currentTime - desiredTime);
+        if (diff > 0.035) {
+          isSeeking = true;
+          lastSeekTs = now;
+          try {
+            video.currentTime = desiredTime;
+          } catch {
+            isSeeking = false;
+          }
+        }
+      }
+
+      updateUI(smoothProgress);
     };
 
     readScroll();
@@ -127,14 +167,37 @@ export default function KalkanTempleTour({
 
     return () => {
       cancelAnimationFrame(rafId);
+      io.disconnect();
       window.removeEventListener('scroll', readScroll);
-      video.removeEventListener('loadedmetadata', handleLoaded);
-      video.removeEventListener('canplay', handleLoaded);
+      window.removeEventListener('touchstart', primeVideo);
+      window.removeEventListener('pointerdown', primeVideo);
+      window.removeEventListener('wheel', primeVideo);
+      video.removeEventListener('loadedmetadata', readDuration);
+      video.removeEventListener('durationchange', readDuration);
+      video.removeEventListener('canplay', readDuration);
+      video.removeEventListener('seeked', onSeeked);
     };
   }, [brandName, videoUrl]);
 
+  const toggleAutoPlay = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (autoPlaying) {
+      video.pause();
+      setAutoPlaying(false);
+    } else {
+      if (video.duration && video.currentTime >= video.duration - 0.1) {
+        video.currentTime = 0;
+      }
+      video.play().then(() => setAutoPlaying(true)).catch(() => {});
+    }
+  };
+
   const skipTour = () => {
-    const nextEl = document.getElementById('asm') || document.getElementById('menu') || document.getElementById('full');
+    const nextEl =
+      document.getElementById('asm') ||
+      document.getElementById('menu') ||
+      document.getElementById('full');
     if (nextEl) nextEl.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -142,19 +205,19 @@ export default function KalkanTempleTour({
     <section
       id="tour"
       ref={sectionRef}
-      className="relative h-[320vh] sm:h-[460vh] bg-[#0d0a08]"
+      className="relative h-[300vh] sm:h-[420vh] bg-[#0d0a08]"
     >
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#0d0a08]">
-        {/* Scroll-Scrubbed Full-Bleed Cinema Video */}
+        {/* GPU-Promoted Full-Bleed Cinema Video */}
         <video
           ref={videoRef}
           src={videoUrl}
           muted
           playsInline
           preload="auto"
-          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
-            videoReady ? 'opacity-100' : 'opacity-0'
-          }`}
+          disablePictureInPicture
+          style={{ transform: 'translate3d(0, 0, 0)' }}
+          className="absolute inset-0 w-full h-full object-cover will-change-transform"
         />
 
         {/* Cinema Vignette & Edge Blend Gradients */}
@@ -187,7 +250,7 @@ export default function KalkanTempleTour({
         {/* End-of-Journey Table CTA */}
         <div
           ref={ctaRef}
-          className="absolute inset-x-0 bottom-[7%] z-[31] flex flex-wrap items-center justify-center gap-3 px-4 opacity-0 pointer-events-none transition-opacity"
+          className="absolute inset-x-0 bottom-[8%] z-[31] flex flex-wrap items-center justify-center gap-3 px-4 opacity-0 pointer-events-none transition-opacity"
         >
           <button
             type="button"
@@ -207,17 +270,26 @@ export default function KalkanTempleTour({
           </button>
         </div>
 
-        {/* Bottom-Left Progress Rail & Skip Button (keeps bottom-right clear for floating cart pill) */}
-        <div className="absolute bottom-[calc(14px+env(safe-area-inset-bottom,0px))] left-4 sm:left-5 z-30 flex items-center gap-2.5 sm:gap-3 pointer-events-none">
-          <div className="h-1 w-32 sm:w-44 rounded-full bg-white/20 overflow-hidden">
+        {/* Bottom-Left Progress Rail + Play Toggle + Skip Button */}
+        <div className="absolute bottom-[calc(14px+env(safe-area-inset-bottom,0px))] left-4 sm:left-5 z-30 flex items-center gap-2 sm:gap-3 pointer-events-none">
+          <div className="h-1 w-24 sm:w-40 rounded-full bg-white/20 overflow-hidden">
             <div ref={barRef} className="h-full bg-[#C5A46D] rounded-full w-0" />
           </div>
           <button
             type="button"
-            onClick={skipTour}
-            className="pointer-events-auto flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-black/55 hover:bg-black/85 border border-[#C5A46D]/35 text-[11px] text-[#FFF1DC]/85 hover:text-[#C5A46D] backdrop-blur-md transition-all"
+            onClick={toggleAutoPlay}
+            aria-label={autoPlaying ? 'Pause video' : 'Play video automatically'}
+            className="pointer-events-auto flex items-center gap-1 px-3 py-1.5 rounded-full bg-black/55 hover:bg-black/85 border border-[#C5A46D]/35 text-[11px] text-[#FFF1DC]/90 hover:text-[#C5A46D] backdrop-blur-md transition-all"
           >
-            <span>Skip Journey</span>
+            {autoPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+            <span className="hidden sm:inline">{autoPlaying ? 'Pause' : 'Play'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={skipTour}
+            className="pointer-events-auto flex items-center gap-1 px-3 py-1.5 rounded-full bg-black/55 hover:bg-black/85 border border-[#C5A46D]/35 text-[11px] text-[#FFF1DC]/85 hover:text-[#C5A46D] backdrop-blur-md transition-all"
+          >
+            <span>Skip</span>
             <ChevronDown className="w-3.5 h-3.5" />
           </button>
         </div>

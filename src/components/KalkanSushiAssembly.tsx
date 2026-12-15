@@ -113,29 +113,28 @@ export default function KalkanSushiAssembly({
           {title}
         </h2>
 
-        {/* Photorealistic 5-Stage Stacked Macro Nigiri Showcase */}
+        {/* Photorealistic 5-Stage Stacked Macro Nigiri Showcase (Zero square edges — pure circular fade into #120e0c) */}
         <div
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
-          className="relative w-[min(90vw,640px)] aspect-[4/3] my-3 flex items-center justify-center"
+          className="relative w-[min(86vw,520px)] aspect-square my-1 sm:my-2 flex items-center justify-center"
         >
           <div
             ref={stageRef}
-            className="relative w-full h-full rounded-[28px] overflow-hidden transition-transform duration-300 ease-out will-change-transform"
+            className="relative w-full h-full rounded-full overflow-hidden transition-transform duration-300 ease-out will-change-transform"
             style={{
               WebkitMaskImage:
-                'radial-gradient(ellipse 74% 72% at 50% 50%, #000 58%, transparent 100%)',
+                'radial-gradient(circle at 50% 50%, #000 42%, rgba(0,0,0,0.85) 54%, rgba(0,0,0,0.2) 65%, transparent 72%)',
               maskImage:
-                'radial-gradient(ellipse 74% 72% at 50% 50%, #000 58%, transparent 100%)',
+                'radial-gradient(circle at 50% 50%, #000 42%, rgba(0,0,0,0.85) 54%, rgba(0,0,0,0.2) 65%, transparent 72%)',
             }}
           >
             {LAYERS.map((layer, i) => {
-              // Layer 0 is always base opacity 1; layers 1..4 smoothly fade in as activeFloat passes i-1..i
               const opacity =
                 i === 0
                   ? 1
                   : clamp(activeFloat - (i - 1), 0, 1);
-              const zoom = 1.0 + (activeFloat / (LAYERS.length - 1)) * 0.05;
+              const zoom = 1.06 + (activeFloat / (LAYERS.length - 1)) * 0.05;
 
               return (
                 <img
@@ -146,19 +145,20 @@ export default function KalkanSushiAssembly({
                   style={{
                     opacity,
                     transform: `scale(${zoom.toFixed(4)})`,
+                    filter: 'brightness(0.92) contrast(1.08)',
                   }}
                   className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-300 ease-out select-none pointer-events-none"
                 />
               );
             })}
 
-            {/* Subtle warm studio rim sheen */}
+            {/* Seamless circular studio blend into #120e0c */}
             <div
               aria-hidden="true"
-              className="absolute inset-0 pointer-events-none"
+              className="absolute inset-0 rounded-full pointer-events-none"
               style={{
                 background:
-                  'radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(18,14,12,0.82) 100%)',
+                  'radial-gradient(circle at 50% 50%, transparent 40%, rgba(18,14,12,0.55) 58%, #120e0c 74%)',
               }}
             />
           </div>

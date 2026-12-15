@@ -154,6 +154,10 @@ export default function HomePage() {
     siteContent?.signatureDishes && siteContent.signatureDishes.length >= 2
       ? siteContent.signatureDishes
       : undefined;
+  const horizontalDishes =
+    siteContent?.horizontalDishes && siteContent.horizontalDishes.length >= 2
+      ? siteContent.horizontalDishes
+      : signatureDishes;
 
   return (
     <div className="min-h-screen bg-[#171310] text-[#FFF1DC] relative">
@@ -204,7 +208,7 @@ export default function HomePage() {
 
       {/* 5. Horizontal Scroll Signature Showcase */}
       {sec.signatures && (
-        <KalkanHorizontalMenu dishes={signatureDishes} currency={currency} />
+        <KalkanHorizontalMenu dishes={horizontalDishes} currency={currency} />
       )}
 
       {/* 6. Full Interactive Live Menu (Backed by Real Database & Cart) */}

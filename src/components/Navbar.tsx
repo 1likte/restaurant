@@ -10,6 +10,9 @@ import {
   X,
   Search,
   Sparkles,
+  Calendar,
+  Instagram,
+  Facebook,
 } from 'lucide-react';
 import { useCart } from '@/lib/cart-context';
 import { useSiteData } from '@/lib/use-site-data';
@@ -61,15 +64,12 @@ export default function Navbar({
         }`}
       >
         <div className="w-full px-4 sm:px-6 lg:px-10 h-full flex items-center justify-between gap-3">
-          {/* Brand Crest */}
+          {/* Brand Wordmark (clean, no Japanese symbol) */}
           <Link
             href="/"
-            className="flex items-center gap-3 group shrink-0"
+            className="flex items-center group shrink-0"
             aria-label={brandName}
           >
-            <span className="relative w-8 h-8 rounded-full bg-gradient-to-br from-[#A52A32] to-[#5e1218] border border-[#C5A46D]/60 flex items-center justify-center shadow-[0_0_18px_rgba(165,42,50,0.45)] group-hover:scale-110 transition-transform">
-              <span className="font-jp text-xs font-black text-[#FFF1DC]">盾</span>
-            </span>
             <div className="flex flex-col leading-none">
               <span className="font-jp font-black text-sm sm:text-base tracking-[0.22em] text-[#FFF1DC] group-hover:text-[#C5A46D] transition-colors">
                 {brandName}
@@ -169,30 +169,94 @@ export default function Navbar({
 
       {/* Mobile Menu Overlay */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-40 bg-[#171310]/98 backdrop-blur-2xl lg:hidden pt-24 px-6 pb-10 flex flex-col justify-between">
-          <nav className="space-y-2 text-base font-medium">
-            {navLinks.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="block py-3 px-4 rounded-2xl text-[#FFF1DC] hover:bg-[#C5A46D]/15 hover:text-[#C5A46D] transition-colors font-jp tracking-wider"
-              >
-                {item.label}
-              </a>
-            ))}
-            <Link
-              href="/contact"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-3 px-4 rounded-2xl text-[#FFF1DC]/80 hover:bg-[#C5A46D]/15 transition-colors"
-            >
-              Contact & Location
-            </Link>
-          </nav>
+        <div className="fixed inset-0 z-40 bg-[#171310]/98 backdrop-blur-2xl lg:hidden pt-20 px-6 pb-8 flex flex-col justify-between overflow-y-auto">
+          <div className="space-y-4">
+            {/* Top Social Media Icons Bar */}
+            <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#C5A46D]/20">
+              <span className="text-[10px] uppercase tracking-[0.25em] text-[#C5A46D]">
+                Follow Us
+              </span>
+              <div className="flex items-center gap-2.5">
+                <a
+                  href={content?.instagramUrl || 'https://instagram.com/chefyunuskalkan'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                  className="w-9 h-9 rounded-full bg-white/5 hover:bg-[#C5A46D] border border-[#C5A46D]/35 text-[#FFF1DC] hover:text-[#171310] flex items-center justify-center transition-all"
+                >
+                  <Instagram className="w-4 h-4" />
+                </a>
+                <a
+                  href={content?.facebookUrl || 'https://facebook.com/chefyunuskalkan'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Facebook"
+                  className="w-9 h-9 rounded-full bg-white/5 hover:bg-[#C5A46D] border border-[#C5A46D]/35 text-[#FFF1DC] hover:text-[#171310] flex items-center justify-center transition-all"
+                >
+                  <Facebook className="w-4 h-4" />
+                </a>
+                <a
+                  href={content?.tiktokUrl || 'https://tiktok.com/@chefyunuskalkan'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="TikTok"
+                  className="w-9 h-9 rounded-full bg-white/5 hover:bg-[#C5A46D] border border-[#C5A46D]/35 text-[#FFF1DC] hover:text-[#171310] flex items-center justify-center transition-all"
+                >
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07Z" />
+                  </svg>
+                </a>
+              </div>
+            </div>
 
-          <div className="pt-6 border-t border-[#C5A46D]/20 space-y-1.5 text-xs text-[#FFF1DC]/60">
+            {/* Direct Reserve a Table Button */}
+            {onReserveClick ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onReserveClick();
+                }}
+                className="w-full py-3.5 px-5 rounded-2xl bg-[#A52A32] hover:bg-[#be313a] border border-[#C5A46D]/70 text-[#FFF1DC] font-bold text-xs uppercase tracking-[0.18em] flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(165,42,50,0.4)] transition-all active:scale-95"
+              >
+                <Calendar className="w-4 h-4 text-[#C5A46D]" />
+                <span>Reserve a Table</span>
+              </button>
+            ) : (
+              <Link
+                href="/contact"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full py-3.5 px-5 rounded-2xl bg-[#A52A32] hover:bg-[#be313a] border border-[#C5A46D]/70 text-[#FFF1DC] font-bold text-xs uppercase tracking-[0.18em] flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(165,42,50,0.4)] transition-all"
+              >
+                <Calendar className="w-4 h-4 text-[#C5A46D]" />
+                <span>Reserve a Table</span>
+              </Link>
+            )}
+
+            <nav className="space-y-1 text-base font-medium">
+              {navLinks.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block py-2.5 px-4 rounded-2xl text-[#FFF1DC] hover:bg-[#C5A46D]/15 hover:text-[#C5A46D] transition-colors font-jp tracking-wider"
+                >
+                  {item.label}
+                </a>
+              ))}
+              <Link
+                href="/contact"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block py-2.5 px-4 rounded-2xl text-[#FFF1DC]/80 hover:bg-[#C5A46D]/15 transition-colors"
+              >
+                Contact & Location
+              </Link>
+            </nav>
+          </div>
+
+          <div className="pt-5 mt-6 border-t border-[#C5A46D]/20 space-y-1 text-xs text-[#FFF1DC]/60">
             <p className="text-[#FFF1DC] font-jp font-bold tracking-widest">{brandName}</p>
-            <p>{settings?.address ? `${settings.address}, ${settings.city || ''}` : 'Friedrichstraße 142, Berlin'}</p>
+            <p>{settings?.address ? `${settings.address}, ${settings.city || ''}` : 'Hauptstraße 192, Schwörstadt'}</p>
             <p>{settings?.phone || '+49 15204481954'}</p>
           </div>
         </div>

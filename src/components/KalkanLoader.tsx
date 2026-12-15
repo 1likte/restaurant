@@ -37,11 +37,6 @@ export default function KalkanLoader({
       {/* Rising Crimson Sun */}
       <div className="absolute w-[58vmin] h-[58vmin] rounded-full bg-gradient-to-b from-[#c9333d] to-[#A52A32] shadow-[0_0_120px_rgba(165,42,50,0.65)] animate-kalkan-rise" />
 
-      {/* Subtle Japanese Kanji behind text */}
-      <span className="absolute font-jp text-[26vmin] font-black text-[#171310]/20 select-none pointer-events-none">
-        盾
-      </span>
-
       {/* Title */}
       <div className="relative text-center px-6 animate-kalkan-fade">
         <p className="text-[11px] uppercase tracking-[0.4em] text-[#C5A46D] mb-3 font-medium">

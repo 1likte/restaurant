@@ -207,6 +207,7 @@ export interface SiteContent {
   tourVideoUrl?: string;
   sections?: SiteSectionsConfig;
   signatureDishes?: SignatureDishConfig[];
+  horizontalDishes?: SignatureDishConfig[];
 }
 
 export interface HomeCategoryCard {

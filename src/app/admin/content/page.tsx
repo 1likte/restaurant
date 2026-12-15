@@ -58,10 +58,16 @@ export default function AdminContentPage() {
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
 
+  // Active dish list tab: 'hero' (Hero Conveyor) vs 'signatures' (Horizontal Signatures section)
+  const [activeListTab, setActiveListTab] = useState<'hero' | 'signatures'>('hero');
+
   // Menu picker modal state: 'add' appends a new dish from menu; number replaces dish at index
   const [pickerMode, setPickerMode] = useState<'add' | number | null>(null);
   const [pickerSearch, setPickerSearch] = useState('');
   const [uploadingIdx, setUploadingIdx] = useState<number | null>(null);
+
+  const listField: 'signatureDishes' | 'horizontalDishes' =
+    activeListTab === 'hero' ? 'signatureDishes' : 'horizontalDishes';
 
   const PALETTES: [string, string, string][] = [
     ['#C84C32', '#FF9671', '#FFE2CE'],
@@ -91,15 +97,15 @@ export default function AdminContentPage() {
 
   const addProductFromMenu = (prod: Product) => {
     if (dishes.length >= 10) {
-      alert('Konveyörde en fazla 10 tabak sergileyebilirsiniz.');
+      alert('En fazla 10 tabak sergileyebilirsiniz.');
       return;
     }
     const newDish = productToSignatureDish(prod, dishes.length);
-    setContent((prev) =>
-      prev
-        ? { ...prev, signatureDishes: [...(prev.signatureDishes || SIGNATURE_DISHES), newDish] }
-        : prev
-    );
+    setContent((prev) => {
+      if (!prev) return prev;
+      const currentList = prev[listField] || SIGNATURE_DISHES;
+      return { ...prev, [listField]: [...currentList, newDish] };
+    });
   };
 
   const populateFromMenu = () => {
@@ -109,7 +115,7 @@ export default function AdminContentPage() {
     }
     const chosen = products.filter((p) => p.isAvailable).slice(0, 6);
     const mapped = chosen.map((p, i) => productToSignatureDish(p, i));
-    setContent((prev) => (prev ? { ...prev, signatureDishes: mapped } : prev));
+    setContent((prev) => (prev ? { ...prev, [listField]: mapped } : prev));
   };
 
   useEffect(() => {
@@ -136,6 +142,12 @@ export default function AdminContentPage() {
             loaded.signatureDishes && loaded.signatureDishes.length >= 2
               ? loaded.signatureDishes
               : structuredClone(SIGNATURE_DISHES),
+          horizontalDishes:
+            loaded.horizontalDishes && loaded.horizontalDishes.length >= 2
+              ? loaded.horizontalDishes
+              : loaded.signatureDishes && loaded.signatureDishes.length >= 2
+                ? structuredClone(loaded.signatureDishes)
+                : structuredClone(SIGNATURE_DISHES),
         });
         setProducts(dataP.products || []);
       } catch (e) {
@@ -147,49 +159,54 @@ export default function AdminContentPage() {
     loadAll();
   }, []);
 
-  const dishes = content?.signatureDishes || SIGNATURE_DISHES;
+  const heroDishes = content?.signatureDishes || SIGNATURE_DISHES;
+  const horizontalDishesList = content?.horizontalDishes || heroDishes;
+  const dishes = activeListTab === 'hero' ? heroDishes : horizontalDishesList;
   const sections = { ...DEFAULT_SECTIONS, ...(content?.sections || {}) };
 
   const updateDish = (index: number, patch: Partial<SignatureDishConfig>) => {
     setContent((prev) => {
       if (!prev) return prev;
-      const next = [...(prev.signatureDishes || SIGNATURE_DISHES)];
+      const currentList = prev[listField] || SIGNATURE_DISHES;
+      const next = [...currentList];
       next[index] = { ...next[index], ...patch };
-      return { ...prev, signatureDishes: next };
+      return { ...prev, [listField]: next };
     });
   };
 
   const moveDish = (index: number, dir: -1 | 1) => {
     setContent((prev) => {
       if (!prev) return prev;
-      const next = [...(prev.signatureDishes || SIGNATURE_DISHES)];
+      const currentList = prev[listField] || SIGNATURE_DISHES;
+      const next = [...currentList];
       const target = index + dir;
       if (target < 0 || target >= next.length) return prev;
       [next[index], next[target]] = [next[target], next[index]];
-      return { ...prev, signatureDishes: next };
+      return { ...prev, [listField]: next };
     });
   };
 
   const removeDish = (index: number) => {
     if (dishes.length <= 2) {
-      alert('Konveyör için en az 2 tabak gereklidir.');
+      alert('Bu bölüm için en az 2 tabak gereklidir.');
       return;
     }
     setContent((prev) => {
       if (!prev) return prev;
-      const next = [...(prev.signatureDishes || SIGNATURE_DISHES)];
+      const currentList = prev[listField] || SIGNATURE_DISHES;
+      const next = [...currentList];
       next.splice(index, 1);
-      return { ...prev, signatureDishes: next };
+      return { ...prev, [listField]: next };
     });
   };
 
   const addDish = () => {
     if (dishes.length >= 10) {
-      alert('En fazla 10 imza tabağı ekleyebilirsiniz.');
+      alert('En fazla 10 tabak ekleyebilirsiniz.');
       return;
     }
     const fresh: SignatureDishConfig = {
-      id: `kalkan-sig-${Date.now()}`,
+      id: `kalkan-${activeListTab}-${Date.now()}`,
       name: 'Yeni İmza Tabak',
       jp: '特選',
       description: 'Şefimizin özel seçimi.',
@@ -201,11 +218,11 @@ export default function AdminContentPage() {
       pieces: '8 pcs',
       image: '',
     };
-    setContent((prev) =>
-      prev
-        ? { ...prev, signatureDishes: [...(prev.signatureDishes || SIGNATURE_DISHES), fresh] }
-        : prev
-    );
+    setContent((prev) => {
+      if (!prev) return prev;
+      const currentList = prev[listField] || SIGNATURE_DISHES;
+      return { ...prev, [listField]: [...currentList, fresh] };
+    });
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -281,16 +298,46 @@ export default function AdminContentPage() {
       </div>
 
       <form onSubmit={handleSave} className="space-y-8 text-xs">
-        {/* 1. KONVEYÖR & İMZA TABAKLARI (HERO PLATES) */}
+        {/* 1. KONVEYÖR & SIGNATURES BAĞIMSIZ TABAK YÖNETİMİ */}
         <section className="p-6 bg-[#121217] border border-brand-gold/25 rounded-3xl space-y-5">
+          {/* Independent Section Switcher */}
+          <div className="flex flex-wrap items-center gap-2 pb-4 border-b border-white/10">
+            <button
+              type="button"
+              onClick={() => setActiveListTab('hero')}
+              className={`px-4 py-2.5 rounded-xl font-bold text-xs tracking-wider uppercase transition-all border ${
+                activeListTab === 'hero'
+                  ? 'bg-brand-gold text-black border-brand-gold shadow-lg'
+                  : 'bg-[#0c0c10] text-gray-300 border-white/15 hover:border-brand-gold/50'
+              }`}
+            >
+              1 · Hero Konveyör Tabakları ({heroDishes.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveListTab('signatures')}
+              className={`px-4 py-2.5 rounded-xl font-bold text-xs tracking-wider uppercase transition-all border ${
+                activeListTab === 'signatures'
+                  ? 'bg-brand-gold text-black border-brand-gold shadow-lg'
+                  : 'bg-[#0c0c10] text-gray-300 border-white/15 hover:border-brand-gold/50'
+              }`}
+            >
+              2 · Signatures / Yatay Menü ({horizontalDishesList.length})
+            </button>
+          </div>
+
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-sm uppercase tracking-wider font-bold text-brand-gold flex items-center gap-2">
                 <UtensilsCrossed className="w-4 h-4" />
-                Konveyör &amp; İmza Tabakları ({dishes.length} Tabak)
+                {activeListTab === 'hero'
+                  ? `Hero Konveyör & Final Masası (${dishes.length} Tabak)`
+                  : `Signatures — Yatay İmza Menü (${dishes.length} Tabak)`}
               </h2>
               <p className="text-[11px] text-gray-400 mt-1">
-                Hero konveyörde, Tapınak masasında, Yatay Menüde ve Dönen Final Masasında görünen tabaklar. Her tabağa menüden fotoğraf seçebilir veya yeni fotoğraf yükleyebilirsiniz.
+                {activeListTab === 'hero'
+                  ? 'Üstteki dönen konveyör ve final masasında görünen tabaklar. Signatures bölümünden tamamen bağımsızdır.'
+                  : 'Yatay kaydırmalı Signatures bölümünde görünen tabaklar. Hero konveyörden bağımsız olarak yeni resimler yükleyebilir veya menüden ürün ekleyebilirsiniz.'}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
