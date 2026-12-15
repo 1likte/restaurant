@@ -36,12 +36,12 @@ const INITIAL_CATEGORIES: Category[] = [
 const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'prod-deluxe-burger',
-    name: 'KAIRO Deluxe Burger',
-    nameEn: 'KAIRO Deluxe Burger',
-    nameTr: 'KAIRO Deluxe Burger',
-    description: 'Saftiges Rindfleisch, Cheddar, knuspriger Bacon, frischer Salat und unsere hausgemachte Kairo Spezialsoße im Brioche-Bun.',
-    descriptionEn: 'Juicy prime beef, cheddar, crispy bacon, fresh crisp lettuce and our signature Kairo sauce in a toasted brioche bun.',
-    descriptionTr: 'Sulu dana köfte, çedar peyniri, çıtır füme bacon, taze yeşillik ve özel ev yapımı Kairo sosu.',
+    name: 'Kalkan Deluxe Burger',
+    nameEn: 'Kalkan Deluxe Burger',
+    nameTr: 'Kalkan Deluxe Burger',
+    description: 'Saftiges Rindfleisch, Cheddar, knuspriger Bacon, frischer Salat und unsere hausgemachte Kalkan Spezialsoße im Brioche-Bun.',
+    descriptionEn: 'Juicy prime beef, cheddar, crispy bacon, fresh crisp lettuce and our signature Kalkan sauce in a toasted brioche bun.',
+    descriptionTr: 'Sulu dana köfte, çedar peyniri, çıtır füme bacon, taze yeşillik ve özel ev yapımı Kalkan sosu.',
     price: 16.90,
     categoryId: 'burgers',
     image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=900&auto=format&fit=crop',
@@ -232,9 +232,9 @@ const INITIAL_PRODUCTS: Product[] = [
   },
   {
     id: 'prod-sakura-drink',
-    name: 'Kairo Sakura Yuzu Spritz',
-    nameEn: 'Kairo Sakura Yuzu Spritz',
-    nameTr: 'Kairo Sakura Yuzu Kokteyl',
+    name: 'Kalkan Sakura Yuzu Spritz',
+    nameEn: 'Kalkan Sakura Yuzu Spritz',
+    nameTr: 'Kalkan Sakura Yuzu Kokteyl',
     description: 'Japanische Yuzu-Zitrone, Kirschblüten-Essenz, Soda, frische Minze, Holunderblüte und Eis.',
     descriptionEn: 'Japanese yuzu citrus, wild sakura blossom essence, sparkling soda, fresh mint and ice.',
     descriptionTr: 'Japon yuzu narenciyesi, kiraz çiçeği özü, maden suyu ve taze nane.',
@@ -252,16 +252,16 @@ const INITIAL_PRODUCTS: Product[] = [
 ];
 
 const INITIAL_COUPONS: Coupon[] = [
-  { code: 'KAIRO20', type: 'percent', value: 20, minOrder: 30, validUntil: '2027-12-31', isActive: true, usageCount: 28 },
+  { code: 'KALKAN20', type: 'percent', value: 20, minOrder: 30, validUntil: '2027-12-31', isActive: true, usageCount: 28 },
   { code: 'WELCOME10', type: 'percent', value: 10, minOrder: 20, validUntil: '2027-12-31', isActive: true, usageCount: 64 },
   { code: 'FUSION5', type: 'fixed', value: 5, minOrder: 25, validUntil: '2027-12-31', isActive: true, usageCount: 19 },
 ];
 
 const INITIAL_SETTINGS: RestaurantSettings = {
-  restaurantName: 'KAIRO FUSION',
+  restaurantName: 'Kalkan Restaurant',
   slogan: 'A Fusion of Flavor • Burgers • Sushi • Fresh Salads',
   phone: '+49 30 9876 5432',
-  email: 'kontakt@kairo-fusion.de',
+  email: 'kontakt@kalkan-restaurant.de',
   address: 'Friedrichstraße 142',
   city: 'Berlin',
   zipCode: '10117',
@@ -281,11 +281,11 @@ const INITIAL_SETTINGS: RestaurantSettings = {
 const INITIAL_CONTENT: SiteContent = {
   heroTitle: 'A Fusion of Flavor',
   heroSubtitle: 'Discover the perfect harmony of Japanese culinary art and contemporary American gourmet flavors.',
-  heroBadge: 'WELCOME TO KAIRO FUSION',
+  heroBadge: 'WELCOME TO Kalkan Restaurant',
   aboutTitle: 'Tradition trifft Moderne',
-  aboutText: 'KAIRO FUSION vereint zwei der faszinierendsten Küchen der Welt unter einem Dach. Inspiriert von den lebhaften Gassen Tokios und den legendären Burger-Lounges New Yorks kreieren unsere Chefköche außergewöhnliche Geschmackserlebnisse aus kompromisslos frischen Zutaten.',
+  aboutText: 'Kalkan Restaurant vereint zwei der faszinierendsten Küchen der Welt unter einem Dach. Inspiriert von den lebhaften Gassen Tokios und den legendären Burger-Lounges New Yorks kreieren unsere Chefköche außergewöhnliche Geschmackserlebnisse aus kompromisslos frischen Zutaten.',
   aboutHighlight: 'Täglich fangfrischer Fisch, 100% zertifiziertes Wagyu & Black Angus und hausgemachte Saucen nach Geheimrezept.',
-  announcementText: '🔥 20% Rabatt mit dem Code KAIRO20 ab 30€ Bestellwert!',
+  announcementText: '🔥 20% Rabatt mit dem Code KALKAN20 ab 30€ Bestellwert!',
   announcementActive: false,
   instagramUrl: 'https://instagram.com',
   facebookUrl: 'https://facebook.com',
@@ -337,8 +337,13 @@ const INITIAL_ORDERS: Order[] = [
   },
 ];
 
+const TMP_DB_PATH = path.join('/tmp', 'kalkan-database.json');
+
 export function getDatabase(): DatabaseSchema {
   try {
+    if (process.env.VERCEL && fs.existsSync(TMP_DB_PATH)) {
+      return JSON.parse(fs.readFileSync(TMP_DB_PATH, 'utf-8')) as DatabaseSchema;
+    }
     if (!fs.existsSync(DB_PATH)) {
       const initialDb: DatabaseSchema = {
         products: INITIAL_PRODUCTS,
@@ -348,8 +353,12 @@ export function getDatabase(): DatabaseSchema {
         settings: INITIAL_SETTINGS,
         content: INITIAL_CONTENT,
       };
-      fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
-      fs.writeFileSync(DB_PATH, JSON.stringify(initialDb, null, 2), 'utf-8');
+      try {
+        fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+        fs.writeFileSync(DB_PATH, JSON.stringify(initialDb, null, 2), 'utf-8');
+      } catch {
+        // Read-only filesystem (e.g. Vercel)
+      }
       return initialDb;
     }
 
@@ -373,7 +382,11 @@ export function saveDatabase(data: DatabaseSchema): void {
   try {
     fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
     fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), 'utf-8');
-  } catch (error) {
+  } catch (error: any) {
+    if (process.env.VERCEL || error?.code === 'EROFS' || error?.code === 'EACCES') {
+      fs.writeFileSync(TMP_DB_PATH, JSON.stringify(data, null, 2), 'utf-8');
+      return;
+    }
     console.error('Database write error:', error);
     throw error;
   }

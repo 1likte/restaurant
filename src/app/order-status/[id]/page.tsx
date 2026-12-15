@@ -268,7 +268,7 @@ export default function OrderStatusPage() {
                 </>
               ) : (
                 <>
-                  <p className="font-bold text-white text-sm">KAIRO FUSION Restaurant</p>
+                  <p className="font-bold text-white text-sm">Kalkan Restaurant</p>
                   <p className="text-gray-300">Friedrichstraße 142, 10117 Berlin</p>
                 </>
               )}

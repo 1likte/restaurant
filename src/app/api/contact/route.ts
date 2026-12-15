@@ -57,7 +57,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      message: 'Vielen Dank für Ihre Nachricht! Unser KAIRO FUSION Team wird sich in Kürze bei Ihnen melden.',
+      message: 'Vielen Dank für Ihre Nachricht! Unser Kalkan Restaurant Team wird sich in Kürze bei Ihnen melden.',
       id: newMessage.id,
     });
   } catch (error) {

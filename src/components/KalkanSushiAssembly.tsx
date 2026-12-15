@@ -1,0 +1,205 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+
+const LAYERS = [
+  {
+    id: 0,
+    img: '/images/nigiri-step-1.jpg',
+    name: 'Shari Rice',
+    jp: '舎利',
+    note: 'Warm Koshihikari rice grains hand-pressed with aged akazu red vinegar at body temperature.',
+  },
+  {
+    id: 1,
+    img: '/images/nigiri-step-2.jpg',
+    name: 'Fresh Wasabi',
+    jp: '本山葵',
+    note: 'Freshly grated Shizuoka hon-wasabi root placed directly between rice and fish.',
+  },
+  {
+    id: 2,
+    img: '/images/nigiri-step-3.jpg',
+    name: 'Norwegian Salmon',
+    jp: 'サーモン',
+    note: 'Marbled sashimi-grade salmon belly draped over the shari for melt-in-mouth richness.',
+  },
+  {
+    id: 3,
+    img: '/images/nigiri-step-4.jpg',
+    name: 'Toasted Sesame',
+    jp: '胡麻',
+    note: 'Brushed with house nikiri soy glaze and finished with golden toasted white sesame seeds.',
+  },
+  {
+    id: 4,
+    img: '/images/nigiri-step-5.jpg',
+    name: 'Spring Scallions',
+    jp: '葱',
+    note: 'Crowned with paper-thin hand-sliced negi rings for the final Michelin-star balance.',
+  },
+];
+
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+export default function KalkanSushiAssembly({
+  title = 'PRECISION IN EVERY LAYER',
+}: {
+  title?: string;
+}) {
+  const secRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
+
+  const [scrollPos, setScrollPos] = useState(0); // 0 .. 4 continuous
+  const [manualLayer, setManualLayer] = useState<number | null>(null);
+
+  useEffect(() => {
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
+      const sec = secRef.current;
+      if (!sec) return;
+      const r = sec.getBoundingClientRect();
+      const p = clamp(-r.top / Math.max(1, r.height - window.innerHeight));
+      setScrollPos(p * (LAYERS.length - 1));
+      if (progressRef.current) {
+        progressRef.current.style.width = `${(p * 100).toFixed(1)}%`;
+      }
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  // Subtle 3D interactive tilt following cursor
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = stageRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const nx = (e.clientX - r.left) / r.width - 0.5;
+    const ny = (e.clientY - r.top) / r.height - 0.5;
+    el.style.transform = `perspective(1100px) rotateY(${(nx * 10).toFixed(2)}deg) rotateX(${(-ny * 8).toFixed(2)}deg)`;
+  };
+
+  const handleMouseLeave = () => {
+    if (stageRef.current) {
+      stageRef.current.style.transform = 'perspective(1100px) rotateY(0deg) rotateX(0deg)';
+    }
+  };
+
+  const activeFloat = manualLayer !== null ? manualLayer : scrollPos;
+  const shownIdx = clamp(Math.round(activeFloat), 0, LAYERS.length - 1);
+  const shown = LAYERS[shownIdx];
+
+  return (
+    <section
+      id="asm"
+      ref={secRef}
+      className="relative h-[300vh] bg-[#120e0c]"
+    >
+      <div className="sticky top-0 h-[100svh] flex flex-col items-center justify-center px-[5vw] text-center overflow-hidden">
+        <p className="text-[11px] uppercase tracking-[0.35em] text-[#C5A46D] mb-2">
+          Scroll to Assemble · Click Any Layer
+        </p>
+        <h2 className="font-jp font-black text-[clamp(1.8rem,5.2vw,3.6rem)] leading-tight text-[#FFF1DC]">
+          {title}
+        </h2>
+
+        {/* Photorealistic 5-Stage Stacked Macro Nigiri Showcase */}
+        <div
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+          className="relative w-[min(90vw,640px)] aspect-[4/3] my-3 flex items-center justify-center"
+        >
+          <div
+            ref={stageRef}
+            className="relative w-full h-full rounded-[28px] overflow-hidden transition-transform duration-300 ease-out will-change-transform"
+            style={{
+              WebkitMaskImage:
+                'radial-gradient(ellipse 74% 72% at 50% 50%, #000 58%, transparent 100%)',
+              maskImage:
+                'radial-gradient(ellipse 74% 72% at 50% 50%, #000 58%, transparent 100%)',
+            }}
+          >
+            {LAYERS.map((layer, i) => {
+              // Layer 0 is always base opacity 1; layers 1..4 smoothly fade in as activeFloat passes i-1..i
+              const opacity =
+                i === 0
+                  ? 1
+                  : clamp(activeFloat - (i - 1), 0, 1);
+              const zoom = 1.0 + (activeFloat / (LAYERS.length - 1)) * 0.05;
+
+              return (
+                <img
+                  key={layer.id}
+                  src={layer.img}
+                  alt={layer.name}
+                  draggable={false}
+                  style={{
+                    opacity,
+                    transform: `scale(${zoom.toFixed(4)})`,
+                  }}
+                  className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-300 ease-out select-none pointer-events-none"
+                />
+              );
+            })}
+
+            {/* Subtle warm studio rim sheen */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(18,14,12,0.82) 100%)',
+              }}
+            />
+          </div>
+        </div>
+
+        {/* Thin Gold Progress Bar */}
+        <div className="w-40 h-0.5 rounded-full bg-white/10 overflow-hidden mb-3">
+          <div ref={progressRef} className="h-full bg-[#C5A46D] rounded-full w-0" />
+        </div>
+
+        {/* Interactive Layer Pills */}
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {LAYERS.map((layer, i) => {
+            const active = i === shownIdx;
+            return (
+              <button
+                key={layer.id}
+                type="button"
+                onMouseEnter={() => setManualLayer(i)}
+                onMouseLeave={() => setManualLayer(null)}
+                onClick={() => setManualLayer(manualLayer === i ? null : i)}
+                className={`px-3.5 py-1.5 rounded-full text-xs tracking-wider transition-all border ${
+                  active
+                    ? 'bg-[#C5A46D] text-[#171310] border-[#C5A46D] font-bold scale-105'
+                    : 'bg-white/5 text-[#FFF1DC]/70 border-[#C5A46D]/25 hover:border-[#C5A46D]/60'
+                }`}
+              >
+                0{i + 1} · {layer.name}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Chef Craft Note */}
+        <div className="mt-3.5 max-w-md min-h-[3.2rem]">
+          <p className="font-jp text-sm text-[#C5A46D] tracking-[0.22em] uppercase">
+            {shown.name} · {shown.jp}
+          </p>
+          <p className="text-xs sm:text-sm text-[#FFF1DC]/75 mt-1">{shown.note}</p>
+        </div>
+      </div>
+    </section>
+  );
+}

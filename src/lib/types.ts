@@ -144,6 +144,34 @@ export interface RestaurantSettings {
   vatRate: number; // e.g. 19 for 19%
 }
 
+export interface SignatureDishConfig {
+  id: string;
+  name: string;
+  jp: string;
+  description: string;
+  ingredients: string[];
+  colors: [string, string, string];
+  price: number;
+  profile: {
+    umami: number;
+    freshness: number;
+    richness: number;
+  };
+  calories: string;
+  pieces: string;
+  image?: string;
+}
+
+export interface SiteSectionsConfig {
+  loader?: boolean;
+  tour?: boolean;
+  assembly?: boolean;
+  signatures?: boolean;
+  fullMenu?: boolean;
+  rollBuilder?: boolean;
+  finale?: boolean;
+}
+
 export interface SiteContent {
   heroTitle: string;
   heroSubtitle: string;
@@ -168,6 +196,17 @@ export interface SiteContent {
   specialtiesTitle?: string;
   specialtiesText?: string;
   footerText?: string;
+  // Kalkan next-gen interactive CMS fields
+  brandName?: string;
+  brandTagline?: string;
+  brandSubtitle?: string;
+  assemblyTitle?: string;
+  fullMenuTitle?: string;
+  rollBuilderTitle?: string;
+  finaleTitle?: string;
+  tourVideoUrl?: string;
+  sections?: SiteSectionsConfig;
+  signatureDishes?: SignatureDishConfig[];
 }
 
 export interface HomeCategoryCard {

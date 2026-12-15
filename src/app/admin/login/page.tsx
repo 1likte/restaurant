@@ -7,8 +7,8 @@ import { Shield, Lock, User, ArrowRight, AlertCircle, ArrowLeft } from 'lucide-r
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [username, setUsername] = useState('admin');
-  const [password, setPassword] = useState('admin123');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -61,7 +61,7 @@ export default function AdminLoginPage() {
             <Shield className="w-7 h-7" />
           </div>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-white tracking-wider">
-            KAIRO ADMIN
+            KALKAN ADMIN
           </h1>
           <p className="text-xs text-gray-400">
             Geschütztes Kontrollzentrum für Speisekarte, Bestellungen & Finanzen
@@ -85,7 +85,7 @@ export default function AdminLoginPage() {
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="admin"
+                placeholder="Kullanıcı adı"
                 className="w-full pl-10 pr-3.5 py-3 bg-black/40 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-brand-gold"
               />
             </div>
@@ -115,11 +115,6 @@ export default function AdminLoginPage() {
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
-
-        {/* Credentials Reminder Box */}
-        <div className="p-3 bg-white/5 border border-white/5 rounded-xl text-[11px] text-gray-400 text-center">
-          Standard-Zugang: Benutzer: <strong className="text-brand-gold">admin</strong> | Passwort: <strong className="text-brand-gold">admin123</strong>
-        </div>
       </div>
     </div>
   );

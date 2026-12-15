@@ -23,7 +23,7 @@ export default function AgbPage() {
                 Allgemeine Geschäftsbedingungen & Bestellbedingungen (AGB)
               </h1>
               <p className="text-xs text-gray-400 mt-1">
-                KAIRO FUSION Gastronomie GmbH • Stand: {new Date().getFullYear()}
+                Kalkan Restaurant GmbH • Stand: {new Date().getFullYear()}
               </p>
             </div>
           </div>
@@ -38,7 +38,7 @@ export default function AgbPage() {
               <span>I.</span> Einführung & Geltungsbereich
             </h2>
             <p>
-              (1) Die folgenden Bestellbedingungen gelten für sämtliche Bestellungen von Speisen, Getränken und sonstigen Waren, die über den Online-Bestellservice der <strong>KAIRO FUSION Gastronomie GmbH</strong> (Friedrichstraße 142, 10117 Berlin Mitte, im Folgenden „Anbieterin“ genannt) aufgegeben werden.
+              (1) Die folgenden Bestellbedingungen gelten für sämtliche Bestellungen von Speisen, Getränken und sonstigen Waren, die über den Online-Bestellservice der <strong>Kalkan Restaurant GmbH</strong> (Friedrichstraße 142, 10117 Berlin Mitte, im Folgenden „Anbieterin“ genannt) aufgegeben werden.
             </p>
             <p>
               (2) Dies umfasst Bestellungen außerhalb der Geschäftsräume zur <strong>Lieferung an die vom Kunden angegebene Lieferadresse</strong> sowie zur <strong>Selbstabholung (Take Away)</strong> in den Geschäftsräumen unseres Restaurants.
@@ -101,7 +101,7 @@ export default function AgbPage() {
               (1) Alle genannten Preise verstehen sich in Euro (€) und enthalten die jeweils gesetzlich gültige Mehrwertsteuer (19% bzw. ermäßigter Steuersatz für Speisen).
             </p>
             <p>
-              (2) Etwaige Liefergebühren, Mindestbestellmengen oder Rabatte (z. B. durch Gutscheincodes wie KAIRO20) werden vor Abgabe der Bestellung transparent im Warenkorb ausgewiesen. Ab Erreichen des kostenfreien Lieferschwellenwerts entfallen die Lieferkosten.
+              (2) Etwaige Liefergebühren, Mindestbestellmengen oder Rabatte (z. B. durch Gutscheincodes wie KALKAN20) werden vor Abgabe der Bestellung transparent im Warenkorb ausgewiesen. Ab Erreichen des kostenfreien Lieferschwellenwerts entfallen die Lieferkosten.
             </p>
             <p>
               (3) <strong>Zahlungsmethoden:</strong> Dem Kunden stehen je nach Auswahl im Checkout verschiedene Zahlungsmethoden zur Verfügung:
@@ -122,7 +122,7 @@ export default function AgbPage() {
                 Wichtiger rechtlicher Hinweis zum Ausschluss des Widerrufsrechts:
               </p>
               <p>
-                Gemäß <strong>§ 312g Abs. 2 Nr. 2 BGB</strong> besteht das gesetzliche Widerrufsrecht <strong>nicht</strong> bei Verträgen zur Lieferung von Waren, die schnell verderben können oder deren Verfallsdatum schnell überschritten würde. Hierzu zählen frisch und individuell zubereitete Speisen und offene Getränke der KAIRO FUSION Gastronomie GmbH.
+                Gemäß <strong>§ 312g Abs. 2 Nr. 2 BGB</strong> besteht das gesetzliche Widerrufsrecht <strong>nicht</strong> bei Verträgen zur Lieferung von Waren, die schnell verderben können oder deren Verfallsdatum schnell überschritten würde. Hierzu zählen frisch und individuell zubereitete Speisen und offene Getränke der Kalkan Restaurant GmbH.
               </p>
               <p>
                 Ein Widerrufsrecht besteht ferner gemäß <strong>§ 312g Abs. 2 Nr. 3 BGB</strong> nicht bei versiegelten Waren, die aus Gründen des Gesundheitsschutzes oder der Hygiene nicht zur Rückgabe geeignet sind, wenn ihre Versiegelung nach der Lieferung entfernt wurde.

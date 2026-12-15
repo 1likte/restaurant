@@ -198,7 +198,7 @@ export default function AdminCouponsPage() {
                   readOnly={isEditing}
                   value={form.code}
                   onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
-                  placeholder="KAIRO20"
+                  placeholder="KALKAN20"
                   className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white uppercase focus:outline-none focus:border-brand-gold"
                 />
               </div>

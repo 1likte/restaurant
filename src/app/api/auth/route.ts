@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
-const ADMIN_USER = process.env.ADMIN_USER || 'admin';
-const ADMIN_PASS = process.env.ADMIN_PASS || 'admin123';
+const ADMIN_USER = process.env.ADMIN_USER || 'chefyunuskalkan';
+const ADMIN_PASS = process.env.ADMIN_PASS || 'Syncscribes1250.';
 const AUTH_SECRET = 'kairo-fusion-secure-secret-token-2026';
 
 export async function POST(req: Request) {

@@ -16,6 +16,7 @@ import {
   BellRing
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import Navbar from '@/components/Navbar';
 
 export default function ContactPage() {
   // Contact Form State
@@ -113,7 +114,7 @@ export default function ContactPage() {
       if (!res.ok) throw new Error(data.error || 'Fehler bei der Anmeldung');
 
       setVipSuccess(true);
-      setVipVoucher(data.voucherCode || 'KAIRO20');
+      setVipVoucher(data.voucherCode || 'KALKAN20');
       confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
     } catch (err: any) {
       setVipError(err.message || 'Anmeldung fehlgeschlagen.');
@@ -123,28 +124,9 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070709] bg-[url('/images/page-bg-seamless.jpg')] bg-repeat-y bg-top text-[#f5f1e9] selection:bg-[#d6ad65] selection:text-black">
-      
-      {/* Top Header Bar */}
-      <header className="fixed top-0 inset-x-0 z-50 h-20 bg-[#060608]/95 backdrop-blur-xl border-b border-[#d6ad65]/15">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-full flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3">
-            <img
-              src="/images/kairo-emblem.png"
-              alt="KAIRO FUSION"
-              className="h-12 w-auto object-contain filter drop-shadow-[0_2px_12px_rgba(214,173,101,0.4)]"
-            />
-          </Link>
-
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-[#d6ad65]/70 bg-[#d6ad65]/10 text-xs font-semibold text-[#ead196] hover:bg-[#d6ad65] hover:text-black transition-all"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Zurück zum Restaurant</span>
-          </Link>
-        </div>
-      </header>
+    <div className="min-h-screen bg-[#171310] text-[#FFF1DC] selection:bg-[#C5A46D] selection:text-[#171310]">
+      {/* Unified Main Site Header */}
+      <Navbar />
 
       {/* Main Content Area */}
       <main className="pt-28 pb-20 px-4 sm:px-6 lg:px-10 max-w-[1440px] mx-auto space-y-16">
@@ -152,7 +134,7 @@ export default function ContactPage() {
         {/* Page Title */}
         <div className="text-center space-y-3 pt-4">
           <div className="inline-flex items-center gap-2 text-xs font-serif uppercase tracking-[0.3em] text-[#d6ad65] font-semibold">
-            <span>KAIRO FUSION BERLIN</span>
+            <span>KALKAN RESTAURANT</span>
           </div>
           <h1 className="font-serif text-3xl sm:text-5xl font-bold text-white tracking-tight">
             Kontakt & VIP-Club
@@ -184,7 +166,7 @@ export default function ContactPage() {
                 <CheckCircle className="w-12 h-12 text-emerald-400 mx-auto" />
                 <h3 className="font-serif text-lg font-bold text-white">Nachricht erfolgreich versendet!</h3>
                 <p className="text-xs text-gray-300 leading-relaxed">
-                  Vielen Dank für Ihre Anfrage. Unser KAIRO FUSION Team in Berlin Mitte wird sich innerhalb kürzester Zeit bei Ihnen melden.
+                  Vielen Dank für Ihre Anfrage. Unser Kalkan Restaurant Team in Berlin Mitte wird sich innerhalb kürzester Zeit bei Ihnen melden.
                 </p>
                 <button
                   type="button"
@@ -311,14 +293,14 @@ export default function ContactPage() {
                 Anmeldung für aktuelle Angebote & maßgeschneiderte Empfehlungen
               </h2>
               <p className="text-xs text-gray-300 mt-2 leading-relaxed">
-                Willkommen im KAIRO FUSION VIP Club! Bleiben Sie stets über exklusive Menü-Aktionen, saisonale Kreationen und besondere Vorteile informiert. Auf Wunsch benachrichtigen wir Sie auch per SMS über kurzfristige Flash-Deals.
+                Willkommen im Kalkan Restaurant VIP Club! Bleiben Sie stets über exklusive Menü-Aktionen, saisonale Kreationen und besondere Vorteile informiert. Auf Wunsch benachrichtigen wir Sie auch per SMS über kurzfristige Flash-Deals.
               </p>
             </div>
 
             {vipSuccess ? (
               <div className="bg-[#d6ad65]/10 border border-[#d6ad65] rounded-2xl p-6 text-center space-y-4 animate-in zoom-in-95">
                 <Sparkles className="w-12 h-12 text-[#d6ad65] mx-auto animate-pulse" />
-                <h3 className="font-serif text-lg font-bold text-white">Willkommen im KAIRO VIP Club!</h3>
+                <h3 className="font-serif text-lg font-bold text-white">Willkommen im Kalkan VIP Club!</h3>
                 <p className="text-xs text-gray-300">
                   Ihre Anmeldung wurde erfolgreich registriert. Nutzen Sie ab sofort Ihren persönlichen 20% Eröffnungsrabatt:
                 </p>
@@ -448,7 +430,7 @@ export default function ContactPage() {
               <div className="space-y-1">
                 <h4 className="font-serif text-base font-bold text-white">Standort & Anfahrt</h4>
                 <p className="text-xs text-gray-300 leading-relaxed font-light">
-                  KAIRO FUSION Gastronomie GmbH<br />
+                  Kalkan Restaurant GmbH<br />
                   Friedrichstraße 142<br />
                   10117 Berlin Mitte, Deutschland<br />
                   Direkt am Bahnhof Friedrichstraße (S+U)
@@ -479,7 +461,7 @@ export default function ContactPage() {
                 <h4 className="font-serif text-base font-bold text-white">Direktkontakt</h4>
                 <p className="text-xs text-gray-300 leading-relaxed font-light">
                   Telefon: <a href="tel:+493098765432" className="text-[#d6ad65] hover:underline">+49 30 9876 5432</a><br />
-                  E-Mail: <a href="mailto:kontakt@kairo-fusion.de" className="text-[#d6ad65] hover:underline">kontakt@kairo-fusion.de</a><br />
+                  E-Mail: <a href="mailto:kontakt@kalkan-restaurant.de" className="text-[#d6ad65] hover:underline">kontakt@kalkan-restaurant.de</a><br />
                   Tischreservierungen online oder telefonisch
                 </p>
               </div>
@@ -492,7 +474,7 @@ export default function ContactPage() {
 
       {/* Footer */}
       <footer className="border-t border-white/10 bg-[#060608] py-8 text-center text-xs text-gray-500">
-        <p>© {new Date().getFullYear()} KAIRO FUSION Gastronomie GmbH. Alle Preise inkl. 19% MwSt.</p>
+        <p>© {new Date().getFullYear()} Kalkan Restaurant GmbH. Alle Preise inkl. 19% MwSt.</p>
         <div className="flex items-center justify-center gap-6 mt-2">
           <Link href="/impressum" className="hover:text-[#d6ad65]">Impressum</Link>
           <Link href="/datenschutz" className="hover:text-[#d6ad65]">Datenschutz</Link>

@@ -80,7 +80,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <div className="md:hidden flex items-center justify-between p-4 bg-[#121218] border-b border-white/10 sticky top-0 z-40">
         <div className="flex items-center gap-2">
           <Shield className="w-5 h-5 text-brand-gold" />
-          <span className="font-serif font-bold text-white tracking-wider">KAIRO ADMIN</span>
+          <span className="font-serif font-bold text-white tracking-wider">KALKAN ADMIN</span>
         </div>
         <button
           onClick={() => setMobileSidebar(!mobileSidebar)}
@@ -105,7 +105,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </div>
               <div>
                 <div className="font-serif font-bold text-white tracking-wider text-sm">
-                  KAIRO FUSION
+                  Kalkan Restaurant
                 </div>
                 <div className="text-[10px] text-brand-gold uppercase tracking-widest font-mono">
                   Admin Panel

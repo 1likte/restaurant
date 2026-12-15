@@ -84,9 +84,9 @@
     },
     {
       "id": "prod-burger-2",
-      "name": "Kairo Black Angus Smash",
-      "nameEn": "Kairo Black Angus Smash",
-      "nameTr": "Kairo Black Angus Smash Burger",
+      "name": "Kalkan Black Angus Smash",
+      "nameEn": "Kalkan Black Angus Smash",
+      "nameTr": "Kalkan Black Angus Smash Burger",
       "description": "Doppelt gesmashte Black Angus Patties mit geschmolzenem Cheddar, Haus-Sauce, sauren Gurken und Röstzwiebeln im getoasteten Kartoffel-Bun.",
       "descriptionEn": "Double smashed Black Angus patties with melted cheddar, house sauce, pickles, and crispy onions in a toasted potato bun.",
       "descriptionTr": "Çift smash Black Angus köftesi, eritilmiş çedar, özel ev yapımı sos, turşu ve çıtır soğan.",
@@ -155,9 +155,9 @@
     },
     {
       "id": "prod-sushi-1",
-      "name": "Kairo Royal Salmon Set (18 Stk.)",
-      "nameEn": "Kairo Royal Salmon Set (18 pcs)",
-      "nameTr": "Kairo Royal Somon Set (18 Parça)",
+      "name": "Kalkan Royal Salmon Set (18 Stk.)",
+      "nameEn": "Kalkan Royal Salmon Set (18 pcs)",
+      "nameTr": "Kalkan Royal Somon Set (18 Parça)",
       "description": "6x Salmon Nigiri mit Goldstaub, 6x Alaska Inside-Out Roll mit Lachs & Avocado, 6x Salmon Maki & feiner Lachs-Kaviar (Ikura).",
       "descriptionEn": "6x Salmon Nigiri with edible gold dust, 6x Alaska Inside-Out Roll with salmon & avocado, 6x Salmon Maki & salmon roe (Ikura).",
       "descriptionTr": "6x Altın tozlu somon nigiri, 6x somon ve avokadolu Alaska rulo, 6x somon maki ve taze havyar.",
@@ -352,9 +352,9 @@
     },
     {
       "id": "prod-drink-1",
-      "name": "Kairo Yuzu Sakura Iced Tea",
-      "nameEn": "Kairo Yuzu Sakura Iced Tea",
-      "nameTr": "Kairo Yuzu ve Sakura Soğuk Çayı",
+      "name": "Kalkan Yuzu Sakura Iced Tea",
+      "nameEn": "Kalkan Yuzu Sakura Iced Tea",
+      "nameTr": "Kalkan Yuzu ve Sakura Soğuk Çayı",
       "description": "Hausgemachter Grüner Tee mit japanischer Yuzu-Zitrone, Kirschblüten-Sirup, Minze und Eis.",
       "descriptionEn": "Homemade green tea with Japanese yuzu lemon, cherry blossom syrup, fresh mint, and ice.",
       "descriptionTr": "Ev yapımı yeşil çay, Japon yuzu narenciyesi, kiraz çiçeği şurubu ve taze nane.",
@@ -640,9 +640,9 @@
       "discount": 12.34,
       "couponCode": "KAIRO20",
       "total": 49.36,
-      "status": "In Zubereitung",
+      "status": "Abgeschlossen",
       "createdAt": "2026-11-02T00:34:25.710Z",
-      "updatedAt": "2026-11-02T00:59:25.710Z"
+      "updatedAt": "2026-12-15T03:02:48.851Z"
     },
     {
       "id": "ord-1002",
@@ -733,14 +733,14 @@
       "deliveryFee": 0,
       "discount": 0,
       "total": 30.4,
-      "status": "Neue Bestellung",
+      "status": "Abgeschlossen",
       "createdAt": "2026-11-02T00:54:25.710Z",
-      "updatedAt": "2026-11-02T00:59:25.710Z"
+      "updatedAt": "2026-11-08T02:18:31.130Z"
     }
   ],
   "coupons": [
     {
-      "code": "KAIRO20",
+      "code": "KALKAN20",
       "type": "percent",
       "value": 20,
       "minOrder": 30,
@@ -768,10 +768,10 @@
     }
   ],
   "settings": {
-    "restaurantName": "KAIRO FUSION",
-    "slogan": "Burgers • Sushi • Fresh Salads",
+    "restaurantName": "Kalkan Restaurant",
+    "slogan": "The Art of Japanese Cuisine",
     "phone": "+49 15204481954",
-    "email": "kontakt@kairo-fusion.de",
+    "email": "kontakt@kalkan-restaurant.de",
     "address": "Hauptstraße 192",
     "city": "9739 Schwörstadt",
     "zipCode": "7",
@@ -799,9 +799,9 @@
     "heroSubtitle": "Wo japanische Präzision auf amerikanische Gourmet-Kultur trifft. Handgefertigte Wagyu-Burger, meisterhafte Sushi-Kreationen & knackige Salate.",
     "heroBadge": "NEUE FUSION SPEISEKARTE 2026",
     "aboutTitle": "Tradition trifft Moderne",
-    "aboutText": "KAIRO FUSION vereint zwei der faszinierendsten Küchen der Welt unter einem Dach. Inspiriert von den lebhaften Gassen Tokios und den legendären Burger-Lounges New Yorks kreieren unsere Chefköche außergewöhnliche Geschmackserlebnisse aus kompromisslos frischen Zutaten.",
+    "aboutText": "Kalkan Restaurant vereint zwei der faszinierendsten Küchen der Welt unter einem Dach. Inspiriert von den lebhaften Gassen Tokios und den legendären Burger-Lounges New Yorks kreieren unsere Chefköche außergewöhnliche Geschmackserlebnisse aus kompromisslos frischen Zutaten.",
     "aboutHighlight": "Täglich fangfrischer Fisch, 100% zertifiziertes Wagyu & Black Angus und hausgemachte Saucen nach Geheimrezept.",
-    "announcementText": "🔥 20% Eröffnungsrabatt mit dem Code KAIRO20 ab 30€ Bestellwert!",
+    "announcementText": "🔥 20% Eröffnungsrabatt mit dem Code KALKAN20 ab 30€ Bestellwert!",
     "announcementActive": true,
     "instagramUrl": "https://instagram.com/chefyunuskalkan",
     "facebookUrl": "https://facebook.com/chefyunuskalkan",
@@ -809,6 +809,191 @@
     "heroImage": "/uploads/1793674435096-Kairo_Fusion__A_Fusion_of_Flavor.png",
     "headerLogo": "/images/kairo-master-emblem.png",
     "footerLogo": "/images/kairo-master-emblem.png",
-    "heroImage2": ""
+    "heroImage2": "",
+    "brandName": "KALKAN RESTAURANT",
+    "brandTagline": "Every Bite. A Different World.",
+    "brandSubtitle": "The Art of Japanese Cuisine",
+    "assemblyTitle": "PRECISION IN EVERY LAYER",
+    "fullMenuTitle": "Full Menu",
+    "rollBuilderTitle": "Build Your Own Sushi Roll",
+    "finaleTitle": "SIX SIGNATURES. ONE EXTRAORDINARY EXPERIENCE.",
+    "sections": {
+      "loader": true,
+      "tour": true,
+      "assembly": true,
+      "signatures": true,
+      "fullMenu": true,
+      "rollBuilder": true,
+      "finale": true
+    },
+    "signatureDishes": [
+      {
+        "id": "kalkan-sig-salmon",
+        "name": "Salmon Sensation",
+        "jp": "サーモン極",
+        "description": "Silky Norwegian salmon slices draped over warm seasoned Koshihikari rice, finished with toasted sesame and crisp scallions.",
+        "ingredients": [
+          "Salmon",
+          "Seasoned Rice",
+          "Toasted Sesame",
+          "Scallions"
+        ],
+        "colors": [
+          "#C84C32",
+          "#FF9671",
+          "#FFE2CE"
+        ],
+        "price": 16.9,
+        "profile": {
+          "umami": 88,
+          "freshness": 96,
+          "richness": 78
+        },
+        "calories": "310 kcal",
+        "pieces": "6 pcs",
+        "image": "/uploads/1797300930995-c61df7cf776b92b2b2e77f29ece78c78.jpg"
+      },
+      {
+        "id": "kalkan-sig-emerald",
+        "name": "California Ceviche",
+        "jp": "創作セビーチェ",
+        "description": "Silky salmon tartare, sweet snow crab, ripe mango, and crisp cucumber tossed in bright ponzu sauce, finished with creamy cheese mayo, tobiko, and fresh wasabi.",
+        "ingredients": [
+          "Snow Crab",
+          "Cheese",
+          "Salmon Tartare",
+          "Mango",
+          "Cucumber",
+          "Ponzu Sauce",
+          "Cheese Mayo",
+          "Tobiko",
+          "Wasabi"
+        ],
+        "colors": [
+          "#183D27",
+          "#72994D",
+          "#D9E9B8"
+        ],
+        "price": 15.9,
+        "profile": {
+          "umami": 74,
+          "freshness": 99,
+          "richness": 82
+        },
+        "calories": "295 kcal",
+        "pieces": "8 pcs",
+        "image": "/uploads/1797302022679-766b74377b96cacaf89f8c6c907da9af.jpg"
+      },
+      {
+        "id": "kalkan-sig-tempura",
+        "name": "Golden Tempura",
+        "jp": "黄金の天ぷら",
+        "description": "Feather-light panko tiger shrimp tempura glazed with a delicate ribbon of yuzu mayonnaise and fine spring scallions.",
+        "ingredients": [
+          "Tiger Shrimp",
+          "Panko",
+          "Scallions",
+          "Yuzu Mayo"
+        ],
+        "colors": [
+          "#99501D",
+          "#E9A43C",
+          "#FFE5AD"
+        ],
+        "price": 18.5,
+        "profile": {
+          "umami": 85,
+          "freshness": 80,
+          "richness": 94
+        },
+        "calories": "410 kcal",
+        "pieces": "6 pcs",
+        "image": "/uploads/1797301928904-1c1adc557f8bef082f1e52ee2c7531ec.jpg"
+      },
+      {
+        "id": "kalkan-sig-midnight",
+        "name": "Philadelphia",
+        "jp": "フィラデルフィアロール",
+        "description": "Silky fresh salmon and creamy cheese rolled with crisp cucumber and seasoned sushi rice, finished with toasted sesame and scallions.",
+        "ingredients": [
+          "Salmon",
+          "Cucumber",
+          "Cheese",
+          "Scallions",
+          "Sushi Rice",
+          "Nori",
+          "Sesame",
+          "Tobiko",
+          "Wasabi"
+        ],
+        "colors": [
+          "#121212",
+          "#38343C",
+          "#A69AAF"
+        ],
+        "price": 17.9,
+        "profile": {
+          "umami": 91,
+          "freshness": 89,
+          "richness": 86
+        },
+        "calories": "340 kcal",
+        "pieces": "8 pcs",
+        "image": "/uploads/1797301712767-4f3d762abf7098975b88945ac5b9c2f9.jpg"
+      },
+      {
+        "id": "kalkan-sig-tokyo",
+        "name": "Warm Seafood Salad",
+        "jp": "温製シーフードサラダ",
+        "description": "Scallops, shrimp, and squid cooked in a sweet sesame chili sauce, served with seasonal greens.",
+        "ingredients": [
+          "Scallops",
+          "Shrimp",
+          "Squid",
+          "Sweet Sesame Chili Sauce",
+          "Seasonal Greens"
+        ],
+        "colors": [
+          "#721D22",
+          "#C5A46D",
+          "#F5E9D5"
+        ],
+        "price": 26.9,
+        "profile": {
+          "umami": 99,
+          "freshness": 98,
+          "richness": 90
+        },
+        "calories": "460 kcal",
+        "pieces": "1 pcs",
+        "image": "/uploads/1797301572454-fb7dfabdb8ed23c806555e14a6d759af.jpg"
+      },
+      {
+        "id": "kalkan-sig-1797301120409",
+        "name": "Crimson Tuna ",
+        "jp": "本鮪の赤身",
+        "description": "Deep-red bluefin tuna sashimi cut to melt-in-mouth perfection, served with freshly grated wasabi, pickled ginger, and aged soy droplets.",
+        "ingredients": [
+          "Bluefin Tuna",
+          "Fresh Wasabi",
+          "Pickled Ginger",
+          "Aged Soy"
+        ],
+        "colors": [
+          "#721D22",
+          "#C5A46D",
+          "#FFF1DC"
+        ],
+        "price": 18.9,
+        "profile": {
+          "umami": 90,
+          "freshness": 92,
+          "richness": 85
+        },
+        "calories": "320 kcal",
+        "pieces": "8 pcs",
+        "image": "/uploads/1797301132817-6e9ed4ddaf6637a804ef21642a8bda89.jpg"
+      }
+    ]
   }
 }

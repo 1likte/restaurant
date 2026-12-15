@@ -419,7 +419,7 @@ export default function AdminOrdersPage() {
       {selectedOrder && (
         <div className="hidden print:block text-black bg-white p-6 font-mono text-sm max-w-[80mm] mx-auto">
           <div className="text-center pb-2 border-b-2 border-black border-dashed">
-            <h1 className="text-xl font-bold tracking-wider">KAIRO FUSION</h1>
+            <h1 className="text-xl font-bold tracking-wider">Kalkan Restaurant</h1>
             <p className="text-xs">Friedrichstr. 142, 10117 Berlin</p>
             <p className="text-xs">Tel: +49 30 9876 5432</p>
             <h2 className="text-lg font-extrabold mt-2">KÜCHEN-BON #{selectedOrder.orderNumber}</h2>

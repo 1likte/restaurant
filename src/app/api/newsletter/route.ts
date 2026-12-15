@@ -74,8 +74,8 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      message: 'Erfolgreich angemeldet! Ihr 20% Willkommens-Gutscheincode lautet: KAIRO20',
-      voucherCode: 'KAIRO20',
+      message: 'Erfolgreich angemeldet! Ihr 20% Willkommens-Gutscheincode lautet: KALKAN20',
+      voucherCode: 'KALKAN20',
     });
   } catch (error) {
     console.error('Newsletter subscribe error:', error);

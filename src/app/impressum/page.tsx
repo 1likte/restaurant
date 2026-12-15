@@ -23,7 +23,7 @@ export default function ImpressumPage() {
                 Impressum
               </h1>
               <p className="text-xs text-gray-400 mt-1">
-                KAIRO FUSION Gastronomie GmbH • Gesetzliche Anbieterkennzeichnung gemäß § 5 Digitale-Dienste-Gesetz (DDG)
+                Kalkan Restaurant GmbH • Gesetzliche Anbieterkennzeichnung gemäß § 5 Digitale-Dienste-Gesetz (DDG)
               </p>
             </div>
           </div>
@@ -38,11 +38,11 @@ export default function ImpressumPage() {
               <span>1.</span> Angaben gemäß § 5 DDG (ehemals TMG)
             </h2>
             <div className="bg-[#181824] border border-white/10 rounded-2xl p-5 space-y-2 text-gray-200">
-              <p className="text-base font-bold text-white tracking-wide">KAIRO FUSION Gastronomie GmbH</p>
+              <p className="text-base font-bold text-white tracking-wide">Kalkan Restaurant GmbH</p>
               <p>Friedrichstraße 142</p>
               <p>10117 Berlin Mitte, Deutschland</p>
               <p className="pt-2 text-xs text-gray-400">
-                Betreiberin des Restaurants <em>KAIRO FUSION</em> und des angeschlossenen Online-Bestell- & Lieferservices.
+                Betreiberin des Restaurants <em>Kalkan Restaurant</em> und des angeschlossenen Online-Bestell- & Lieferservices.
               </p>
             </div>
           </section>
@@ -55,7 +55,7 @@ export default function ImpressumPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-[#181824] border border-white/10 rounded-xl p-4 space-y-1">
                 <span className="text-xs font-bold text-white">Vertreten durch</span>
-                <p className="text-xs text-gray-300">Geschäftsführung: Kairo Fusion Management</p>
+                <p className="text-xs text-gray-300">Geschäftsführung: Kalkan Restaurant Management</p>
               </div>
               <div className="bg-[#181824] border border-white/10 rounded-xl p-4 space-y-1">
                 <span className="text-xs font-bold text-white">Handelsregister</span>
@@ -72,8 +72,8 @@ export default function ImpressumPage() {
             </h2>
             <div className="bg-[#181824] border border-white/10 rounded-xl p-4 space-y-1 text-xs">
               <p><strong className="text-white">Telefon:</strong> +49 30 9876 5432</p>
-              <p><strong className="text-white">E-Mail:</strong> <a href="mailto:kontakt@kairo-fusion.de" className="text-[#d6ad65] underline">kontakt@kairo-fusion.de</a></p>
-              <p><strong className="text-white">Website:</strong> <a href="https://www.kairo-fusion.de" className="text-[#d6ad65] underline">www.kairo-fusion.de</a></p>
+              <p><strong className="text-white">E-Mail:</strong> <a href="mailto:kontakt@kalkan-restaurant.de" className="text-[#d6ad65] underline">kontakt@kalkan-restaurant.de</a></p>
+              <p><strong className="text-white">Website:</strong> <a href="https://www.kalkan-restaurant.de" className="text-[#d6ad65] underline">www.kalkan-restaurant.de</a></p>
             </div>
           </section>
 
@@ -109,7 +109,7 @@ export default function ImpressumPage() {
               <div className="bg-[#181824] border border-white/10 rounded-xl p-4 space-y-2">
                 <h3 className="text-xs font-bold text-white">Information gemäß § 36 VSBG (Verbraucherstreitbeilegungsgesetz)</h3>
                 <p className="text-xs text-gray-300">
-                  Die KAIRO FUSION Gastronomie GmbH ist <strong>weder bereit noch verpflichtet</strong>, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.
+                  Die Kalkan Restaurant GmbH ist <strong>weder bereit noch verpflichtet</strong>, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.
                 </p>
               </div>
 
@@ -127,7 +127,7 @@ export default function ImpressumPage() {
                   </a>
                 </p>
                 <p className="text-xs text-gray-400">
-                  Unsere Kontakt-E-Mail-Adresse lautet: <a href="mailto:kontakt@kairo-fusion.de" className="text-[#d6ad65] underline">kontakt@kairo-fusion.de</a>
+                  Unsere Kontakt-E-Mail-Adresse lautet: <a href="mailto:kontakt@kalkan-restaurant.de" className="text-[#d6ad65] underline">kontakt@kalkan-restaurant.de</a>
                 </p>
               </div>
             </div>
@@ -165,10 +165,10 @@ export default function ImpressumPage() {
               <span>8.</span> Urheberrecht & Geistiges Eigentum
             </h2>
             <p>
-              Die durch die KAIRO FUSION Gastronomie GmbH erstellten Inhalte, Marken, Logos, Texte, Grafiken und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechtes bedürfen der vorherigen schriftlichen Zustimmung des jeweiligen Rechteinhabers.
+              Die durch die Kalkan Restaurant GmbH erstellten Inhalte, Marken, Logos, Texte, Grafiken und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechtes bedürfen der vorherigen schriftlichen Zustimmung des jeweiligen Rechteinhabers.
             </p>
             <p>
-              Soweit die Inhalte auf dieser Seite nicht vom Betreiber erstellt wurden, werden die Urheberrechte Dritter gewahrt und als solche kenntlich gemacht. Sollten Sie trotzdem auf eine potenzielle Urheberrechtsverletzung aufmerksam werden, bitten wir um einen entsprechenden Hinweis an <a href="mailto:kontakt@kairo-fusion.de" className="text-[#d6ad65] underline">kontakt@kairo-fusion.de</a>. Bei Bekanntwerden von Rechtsverletzungen werden wir derartige Inhalte unverzüglich entfernen.
+              Soweit die Inhalte auf dieser Seite nicht vom Betreiber erstellt wurden, werden die Urheberrechte Dritter gewahrt und als solche kenntlich gemacht. Sollten Sie trotzdem auf eine potenzielle Urheberrechtsverletzung aufmerksam werden, bitten wir um einen entsprechenden Hinweis an <a href="mailto:kontakt@kalkan-restaurant.de" className="text-[#d6ad65] underline">kontakt@kalkan-restaurant.de</a>. Bei Bekanntwerden von Rechtsverletzungen werden wir derartige Inhalte unverzüglich entfernen.
             </p>
           </section>
 
@@ -183,9 +183,9 @@ export default function ImpressumPage() {
             </p>
             <div className="bg-[#181824] border border-white/10 rounded-2xl p-5 space-y-3 text-xs">
               <div>
-                <strong className="text-white block mb-0.5">KAIRO FUSION Brand & Hero Visuals:</strong>
+                <strong className="text-white block mb-0.5">Kalkan Restaurant Brand & Hero Visuals:</strong>
                 <p className="text-gray-400">
-                  Logo-Design, Torii-Emblem und 3D-Präsentationswelten sind urheberrechtlich geschützte Eigengestaltungen der KAIRO FUSION Gastronomie GmbH.
+                  Logo-Design, Torii-Emblem und 3D-Präsentationswelten sind urheberrechtlich geschützte Eigengestaltungen der Kalkan Restaurant GmbH.
                 </p>
               </div>
 

@@ -2,16 +2,38 @@
 @tailwind components;
 @tailwind utilities;
 
+@property --c1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #171310;
+}
+@property --c2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #A52A32;
+}
+@property --c3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #FFF1DC;
+}
+
 @layer base {
   :root {
-    --background: 8 8 10;
-    --foreground: 245 245 247;
+    --background: 23 19 16;
+    --foreground: 255 241 220;
+    --ink: #171310;
+    --red: #A52A32;
+    --gold: #C5A46D;
+    --cream: #FFF1DC;
+    --moss: #52634B;
+    --ps: clamp(195px, 56vw, 480px);
   }
 
   body {
-    background-color: #08080a;
-    color: #e5e7eb;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background-color: #171310;
+    color: #FFF1DC;
+    font-family: "Space Grotesk", system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     overflow-x: hidden;
   }
 
@@ -21,15 +43,126 @@
     height: 7px;
   }
   ::-webkit-scrollbar-track {
-    background: #08080a;
+    background: #120e0c;
   }
   ::-webkit-scrollbar-thumb {
-    background: #252530;
+    background: #332721;
     border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #d4af37;
+    background: #C5A46D;
   }
+}
+
+.font-jp {
+  font-family: "Noto Serif JP", Georgia, serif;
+}
+
+/* Kalkan Hero & Animations */
+.kalkan-hero {
+  --c1: #171310;
+  --c2: #A52A32;
+  --c3: #FFF1DC;
+  transition: --c1 1s ease, --c2 1s ease, --c3 1s ease;
+  background: radial-gradient(circle at 50% 75%, var(--c2) 0%, var(--c1) 70%);
+}
+
+@keyframes kalkanRise {
+  from {
+    transform: translateY(60vh) scale(0.5);
+  }
+  to {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes kalkanFadeIn {
+  from {
+    opacity: 0;
+    letter-spacing: 0.45em;
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 0.1em;
+  }
+}
+
+@keyframes kalkanFloat {
+  to {
+    transform: translateY(-28px) rotate(42deg);
+  }
+}
+
+@keyframes kalkanSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes kalkanBokeh {
+  to {
+    transform: translateY(-24px);
+    opacity: 0.35;
+  }
+}
+
+@keyframes kalkanFlicker {
+  to {
+    opacity: 0.78;
+  }
+}
+
+.animate-kalkan-rise {
+  animation: kalkanRise 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-kalkan-fade {
+  animation: kalkanFadeIn 1.3s 0.25s both;
+}
+
+.animate-kalkan-float {
+  animation: kalkanFloat 6s ease-in-out infinite alternate;
+}
+
+.animate-kalkan-spin {
+  animation: kalkanSpin 50s linear infinite;
+}
+
+.animate-kalkan-spin-rev {
+  animation: kalkanSpin 50s linear infinite reverse;
+}
+
+.animate-kalkan-bokeh {
+  animation: kalkanBokeh 6s ease-in-out infinite alternate;
+}
+
+.animate-kalkan-flicker {
+  animation: kalkanFlicker 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes kalkanLoaderExit {
+  0%, 72% {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+.animate-kalkan-loader {
+  animation: kalkanLoaderExit 2.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Left-to-right infinite food ticker marquee */
@@ -69,3 +202,15 @@
   }
 }
 
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  .animate-marquee-ltr,
+  .animate-ping,
+  .animate-pulse {
+    animation: none !important;
+  }
+}

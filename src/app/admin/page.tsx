@@ -97,7 +97,7 @@ export default function AdminDashboardPage() {
             Dashboard Übersicht
           </h1>
           <p className="text-xs text-gray-400 mt-1">
-            Echtzeit-Statistiken für KAIRO FUSION Berlin
+            Echtzeit-Statistiken für Kalkan Restaurant Berlin
           </p>
         </div>
 

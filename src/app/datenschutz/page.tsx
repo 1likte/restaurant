@@ -23,7 +23,7 @@ export default function DatenschutzPage() {
                 Datenschutzerklärung (DSGVO)
               </h1>
               <p className="text-xs text-gray-400 mt-1">
-                KAIRO FUSION Gastronomie GmbH • Gültig ab {new Date().getFullYear()} • Konform mit DSGVO, TDDDG & UWG
+                Kalkan Restaurant GmbH • Gültig ab {new Date().getFullYear()} • Konform mit DSGVO, TDDDG & UWG
               </p>
             </div>
           </div>
@@ -49,14 +49,14 @@ export default function DatenschutzPage() {
               Verantwortlicher im Sinne der Datenschutzgesetze, insbesondere der EU-Datenschutz-Grundverordnung (DSGVO), für den Betrieb dieser Website und des Bestellservices ist:
             </p>
             <div className="bg-[#181824] border border-white/10 rounded-xl p-4 text-xs space-y-1 text-gray-200">
-              <p className="font-bold text-white text-sm">KAIRO FUSION Gastronomie GmbH</p>
+              <p className="font-bold text-white text-sm">Kalkan Restaurant GmbH</p>
               <p>Friedrichstraße 142, 10117 Berlin Mitte, Deutschland</p>
-              <p>Vertreten durch die Geschäftsführung: Kairo Fusion Management</p>
+              <p>Vertreten durch die Geschäftsführung: Kalkan Restaurant Management</p>
               <p>Registergericht: Amtsgericht Charlottenburg (Berlin) • HRB 248912 B</p>
               <p>Telefon: +49 30 9876 5432</p>
-              <p>E-Mail für allgemeine Anfragen: <a href="mailto:kontakt@kairo-fusion.de" className="text-[#d6ad65] underline">kontakt@kairo-fusion.de</a></p>
-              <p>E-Mail für Datenschutzbelange: <a href="mailto:datenschutz@kairo-fusion.de" className="text-[#d6ad65] underline">datenschutz@kairo-fusion.de</a></p>
-              <p>Website: <a href="https://www.kairo-fusion.de" className="text-[#d6ad65] underline">www.kairo-fusion.de</a></p>
+              <p>E-Mail für allgemeine Anfragen: <a href="mailto:kontakt@kalkan-restaurant.de" className="text-[#d6ad65] underline">kontakt@kalkan-restaurant.de</a></p>
+              <p>E-Mail für Datenschutzbelange: <a href="mailto:datenschutz@kalkan-restaurant.de" className="text-[#d6ad65] underline">datenschutz@kalkan-restaurant.de</a></p>
+              <p>Website: <a href="https://www.kalkan-restaurant.de" className="text-[#d6ad65] underline">www.kalkan-restaurant.de</a></p>
             </div>
           </section>
 
@@ -75,7 +75,7 @@ export default function DatenschutzPage() {
               <li><strong>Recht auf Einschränkung der Verarbeitung (Art. 18 DSGVO):</strong> Einschränkung der Datenverarbeitung, falls wir Ihre Daten aus rechtlichen Gründen noch nicht löschen dürfen.</li>
               <li><strong>Recht auf Datenübertragbarkeit (Art. 20 DSGVO):</strong> Erhalt Ihrer Daten in einem strukturierten, gängigen und maschinenlesbaren Format, sofern Sie in die Verarbeitung eingewilligt haben oder ein Vertrag besteht.</li>
               <li><strong>Widerspruchsrecht (Art. 21 DSGVO):</strong> Widerspruch gegen die Verarbeitung Ihrer Daten, die auf Grundlage unseres berechtigten Interesses (Art. 6 Abs. 1 lit. f DSGVO) erfolgt, insbesondere bei Direktwerbung.</li>
-              <li><strong>Widerruf von Einwilligungen (Art. 7 Abs. 3 DSGVO):</strong> Sofern Sie uns eine Einwilligung erteilt haben (z.B. für den KAIRO VIP Club Newsletter oder SMS), können Sie diese jederzeit mit Wirkung für die Zukunft formlos widerrufen.</li>
+              <li><strong>Widerruf von Einwilligungen (Art. 7 Abs. 3 DSGVO):</strong> Sofern Sie uns eine Einwilligung erteilt haben (z.B. für den Kalkan VIP Club Newsletter oder SMS), können Sie diese jederzeit mit Wirkung für die Zukunft formlos widerrufen.</li>
             </ul>
             <div className="bg-[#181824] border border-white/5 rounded-xl p-4 mt-2">
               <h3 className="text-xs font-bold text-white mb-1">Beschwerderecht bei der zuständigen Aufsichtsbehörde (Art. 77 DSGVO)</h3>
@@ -187,7 +187,7 @@ export default function DatenschutzPage() {
             </p>
             <ul className="list-disc pl-5 space-y-1.5 marker:text-[#d6ad65]">
               <li><strong>Barzahlung (bei Lieferung oder Take Away):</strong> Es werden keine elektronischen Zahlungsdaten erhoben. Eine Bonitätsauskunft (z.B. SCHUFA) findet bei Barzahlung grundsätzlich nicht statt.</li>
-              <li><strong>Online-Zahlung (Kreditkarte, Apple Pay, PayPal):</strong> Die Zahlungsabwicklung erfolgt verschlüsselt über zertifizierte Zahlungsdienstleister (z.B. Stripe Inc., PayPal Europe). KAIRO FUSION speichert zu keinem Zeitpunkt vollständige Kreditkarten- oder Bankkontodaten auf eigenen Servern. Rechtsgrundlage ist <strong>Art. 6 Abs. 1 lit. b DSGVO</strong>.</li>
+              <li><strong>Online-Zahlung (Kreditkarte, Apple Pay, PayPal):</strong> Die Zahlungsabwicklung erfolgt verschlüsselt über zertifizierte Zahlungsdienstleister (z.B. Stripe Inc., PayPal Europe). Kalkan Restaurant speichert zu keinem Zeitpunkt vollständige Kreditkarten- oder Bankkontodaten auf eigenen Servern. Rechtsgrundlage ist <strong>Art. 6 Abs. 1 lit. b DSGVO</strong>.</li>
             </ul>
             <div className="bg-[#181824] border border-white/10 rounded-xl p-3 text-xs text-gray-400">
               <strong className="text-white">Transparenzhinweis zu Bonitätsprüfungen:</strong> Da wir bei Lieferungen keine ungesicherten Rechnungs- oder Lastschriftkäufe mit Zahlungsziel nach Lieferung anbieten, führen wir keine anlasslose Bonitätsabfrage bei Auskunfteien wie der SCHUFA Holding AG durch. Sollten künftig Zahlungsarten mit Kreditrisiko angeboten werden, erfolgt eine solche Auskunft nur nach vorheriger Information und auf Basis von Art. 6 Abs. 1 lit. f DSGVO.
@@ -223,22 +223,22 @@ export default function DatenschutzPage() {
             </p>
           </section>
 
-          {/* 10. Werbung & KAIRO VIP Club (Newsletter / SMS) */}
+          {/* 10. Werbung & Kalkan VIP Club (Newsletter / SMS) */}
           <section className="space-y-3">
             <h2 className="text-base sm:text-lg font-serif font-bold text-[#d6ad65] flex items-center gap-2">
-              <span>10.</span> Direktwerbung & KAIRO VIP Club (Newsletter / SMS)
+              <span>10.</span> Direktwerbung & Kalkan VIP Club (Newsletter / SMS)
             </h2>
             <div className="space-y-3">
               <div>
-                <h3 className="text-xs font-bold text-white mb-1">A. Freiwillige Anmeldung zum KAIRO VIP Club (Newsletter / SMS)</h3>
+                <h3 className="text-xs font-bold text-white mb-1">A. Freiwillige Anmeldung zum Kalkan VIP Club (Newsletter / SMS)</h3>
                 <p>
-                  Auf unserer Website und Kontaktseite können Sie sich für unseren exklusiven KAIRO VIP Club anmelden, um über Gourmet-Aktionen, Sonderangebote und Rabattcodes informiert zu werden. Die Anmeldung erfolgt über ein sicheres <strong>Double-Opt-In-Verfahren</strong>: Sie erhalten nach Eingabe Ihrer Daten eine Bestätigungsnachricht, in der Sie Ihre Einwilligung aktiv bestätigen müssen.
+                  Auf unserer Website und Kontaktseite können Sie sich für unseren exklusiven Kalkan VIP Club anmelden, um über Gourmet-Aktionen, Sonderangebote und Rabattcodes informiert zu werden. Die Anmeldung erfolgt über ein sicheres <strong>Double-Opt-In-Verfahren</strong>: Sie erhalten nach Eingabe Ihrer Daten eine Bestätigungsnachricht, in der Sie Ihre Einwilligung aktiv bestätigen müssen.
                 </p>
                 <p className="mt-1">
                   <strong>Rechtsgrundlage:</strong> <strong>Art. 6 Abs. 1 lit. a DSGVO</strong> i.V.m. <strong>§ 7 Abs. 2 Nr. 2 & 3 UWG</strong>. Die Einwilligung für E-Mail- und SMS-Benachrichtigungen wird getrennt und unabhängig voneinander abgefragt.
                 </p>
                 <p className="mt-1 text-xs text-[#d6ad65]">
-                  <strong>Widerrufsrecht:</strong> Sie können Ihre Einwilligung zum Erhalt des Newsletters oder der SMS jederzeit mit Wirkung für die Zukunft widerrufen – beispielsweise über den Abmelde-Link am Ende jeder Werbe-E-Mail, per SMS-Stopp-Befehl oder formlos per E-Mail an <a href="mailto:kontakt@kairo-fusion.de" className="underline">kontakt@kairo-fusion.de</a>.
+                  <strong>Widerrufsrecht:</strong> Sie können Ihre Einwilligung zum Erhalt des Newsletters oder der SMS jederzeit mit Wirkung für die Zukunft widerrufen – beispielsweise über den Abmelde-Link am Ende jeder Werbe-E-Mail, per SMS-Stopp-Befehl oder formlos per E-Mail an <a href="mailto:kontakt@kalkan-restaurant.de" className="underline">kontakt@kalkan-restaurant.de</a>.
                 </p>
               </div>
 
@@ -320,7 +320,7 @@ export default function DatenschutzPage() {
               Durch die Weiterentwicklung unserer Website und Angebote oder aufgrund geänderter gesetzlicher beziehungsweise behördlicher Vorgaben kann es notwendig werden, diese Datenschutzerklärung anzupassen. Die jeweils aktuelle Datenschutzerklärung kann jederzeit auf dieser Website von Ihnen abgerufen und ausgedruckt werden.
             </p>
             <p className="text-xs text-gray-400">
-              Stand: November {new Date().getFullYear()} • KAIRO FUSION Gastronomie GmbH
+              Stand: November {new Date().getFullYear()} • Kalkan Restaurant GmbH
             </p>
           </section>
 

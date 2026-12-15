@@ -1,197 +1,165 @@
 'use client';
 
-import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   ShoppingBag,
-  ChevronDown,
   Menu as MenuIcon,
   X,
-  MapPin,
-  Clock,
+  Search,
+  Sparkles,
 } from 'lucide-react';
 import { useCart } from '@/lib/cart-context';
-import { useSiteData, DEFAULT_LOGO } from '@/lib/use-site-data';
+import { useSiteData } from '@/lib/use-site-data';
 
 interface NavbarProps {
   onSearchClick?: () => void;
   onOrderNowClick?: () => void;
   onOffersClick?: () => void;
+  onReserveClick?: () => void;
 }
 
 export default function Navbar({
   onSearchClick,
   onOrderNowClick,
-  onOffersClick,
+  onReserveClick,
 }: NavbarProps) {
   const pathname = usePathname();
   const { totalItemsCount, subtotal, setIsCartOpen } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [menuDropdownOpen, setMenuDropdownOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const { content, settings } = useSiteData();
-  const addressShort = settings?.address ? `${settings.address}, ${settings.city || ''}`.replace(/,\s*$/, '') : 'Friedrichstraße 142, Berlin';
-  const hoursShort = settings?.openingHours || '11:30 - 23:00 Uhr';
 
   const isAdmin = pathname.startsWith('/admin');
+  const brandName = content?.brandName || settings?.restaurantName || 'KALKAN RESTAURANT';
+  const brandSubtitle = content?.brandSubtitle || settings?.slogan || 'The Art of Japanese Cuisine';
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const navLinks = [
+    { label: 'Conveyor', href: '/#hero' },
+    { label: 'Journey', href: '/#tour' },
+    { label: 'Craft', href: '/#asm' },
+    { label: 'Signatures', href: '/#menu' },
+    { label: 'Full Menu', href: '/#full' },
+    { label: 'Build Roll', href: '/#build' },
+  ];
 
   return (
     <>
-      <header className="fixed top-0 inset-x-0 z-50 h-20 bg-[#070709]/80 backdrop-blur-md border-b border-[#d6ad65]/20 select-none transition-all shadow-xl">
-        <div className="w-full px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
-          
-          {/* 1. LEFT: ORIGINAL KAIRO FUSION LOGO (Transparent Crest Emblem, Seamless, No Box) */}
-          <Link href="/" className="flex items-center py-1 group shrink-0" aria-label="KAIRO FUSION">
-            <img
-              src={content?.headerLogo || content?.logoImage || DEFAULT_LOGO}
-              alt="KAIRO FUSION"
-              className="h-12 sm:h-14 w-auto object-contain filter drop-shadow-[0_2px_12px_rgba(214,173,101,0.35)] transition-transform duration-200 group-hover:scale-105"
-            />
+      <header
+        className={`fixed top-0 inset-x-0 z-50 h-16 sm:h-20 select-none transition-all duration-500 ${
+          scrolled
+            ? 'bg-[#171310]/85 backdrop-blur-xl border-b border-[#C5A46D]/25 shadow-[0_8px_32px_rgba(0,0,0,0.6)]'
+            : 'bg-gradient-to-b from-[#171310]/80 to-transparent border-b border-transparent'
+        }`}
+      >
+        <div className="w-full px-4 sm:px-6 lg:px-10 h-full flex items-center justify-between gap-3">
+          {/* Brand Crest */}
+          <Link
+            href="/"
+            className="flex items-center gap-3 group shrink-0"
+            aria-label={brandName}
+          >
+            <span className="relative w-8 h-8 rounded-full bg-gradient-to-br from-[#A52A32] to-[#5e1218] border border-[#C5A46D]/60 flex items-center justify-center shadow-[0_0_18px_rgba(165,42,50,0.45)] group-hover:scale-110 transition-transform">
+              <span className="font-jp text-xs font-black text-[#FFF1DC]">盾</span>
+            </span>
+            <div className="flex flex-col leading-none">
+              <span className="font-jp font-black text-sm sm:text-base tracking-[0.22em] text-[#FFF1DC] group-hover:text-[#C5A46D] transition-colors">
+                {brandName}
+              </span>
+              <span className="text-[9px] tracking-[0.3em] uppercase text-[#C5A46D]/80 mt-0.5 hidden sm:block">
+                {brandSubtitle}
+              </span>
+            </div>
           </Link>
 
-          {/* 2. CENTER: ORIGINAL SLEEK NAVIGATION */}
+          {/* Center Nav */}
           {!isAdmin && (
-            <nav className="hidden lg:flex items-center gap-7 text-[13px] font-medium tracking-wider">
-              {/* Active Home Pill */}
+            <nav className="hidden lg:flex items-center gap-1 bg-[#171310]/60 backdrop-blur-md border border-[#C5A46D]/20 rounded-full px-2 py-1">
+              {navLinks.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wider text-[#FFF1DC]/80 hover:text-[#FFF1DC] hover:bg-[#C5A46D]/15 transition-all"
+                >
+                  {item.label}
+                </a>
+              ))}
               <Link
-                href="/"
-                className="px-4 py-1.5 rounded-full border border-[#d6ad65]/80 bg-[#d6ad65]/15 text-white font-semibold text-xs shadow-[0_0_15px_rgba(214,173,101,0.25)] transition-all hover:bg-[#d6ad65]/25"
+                href="/contact"
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wider transition-all ${
+                  pathname === '/contact'
+                    ? 'bg-[#C5A46D]/25 text-[#FFF1DC] border border-[#C5A46D]/50'
+                    : 'text-[#FFF1DC]/80 hover:text-[#FFF1DC] hover:bg-[#C5A46D]/15'
+                }`}
               >
-                Home
-              </Link>
-
-              {/* Menu Dropdown */}
-              <div
-                className="relative group py-2"
-                onMouseEnter={() => setMenuDropdownOpen(true)}
-                onMouseLeave={() => setMenuDropdownOpen(false)}
-              >
-                <button
-                  type="button"
-                  onClick={onOrderNowClick}
-                  className="text-gray-200 hover:text-[#d6ad65] transition-colors flex items-center gap-1.5 focus:outline-none"
-                >
-                  <span>Menu</span>
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${menuDropdownOpen ? 'rotate-180 text-[#d6ad65]' : 'opacity-70'}`} />
-                </button>
-
-                {menuDropdownOpen && (
-                  <div className="absolute top-full left-0 pt-2 w-52 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
-                    <div className="bg-[#121218]/95 border border-white/10 rounded-2xl shadow-2xl p-2 text-xs divide-y divide-white/5 backdrop-blur-xl">
-                      <a
-                        href="#section-burgers"
-                        onClick={() => setMenuDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-gray-200 hover:text-white hover:bg-white/5 transition-colors"
-                      >
-                        <span className="text-base">🍔</span>
-                        <span className="font-semibold">Burgers</span>
-                      </a>
-                      <a
-                        href="#section-sushi"
-                        onClick={() => setMenuDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-gray-200 hover:text-white hover:bg-white/5 transition-colors"
-                      >
-                        <span className="text-base">🍣</span>
-                        <span className="font-semibold">Sushi</span>
-                      </a>
-                      <a
-                        href="#section-salads"
-                        onClick={() => setMenuDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-gray-200 hover:text-white hover:bg-white/5 transition-colors"
-                      >
-                        <span className="text-base">🥗</span>
-                        <span className="font-semibold">Salate</span>
-                      </a>
-                      <a
-                        href="#section-drinks"
-                        onClick={() => setMenuDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-gray-200 hover:text-white hover:bg-white/5 transition-colors"
-                      >
-                        <span className="text-base">🍹</span>
-                        <span className="font-semibold">Drinks</span>
-                      </a>
-                      <a
-                        href="#section-desserts"
-                        onClick={() => setMenuDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-gray-200 hover:text-white hover:bg-white/5 transition-colors"
-                      >
-                        <span className="text-base">🍰</span>
-                        <span className="font-semibold">Desserts</span>
-                      </a>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <Link href="/contact" className="text-gray-200 hover:text-[#d6ad65] transition-colors">
-                Über uns
-              </Link>
-              <a href="#gallery" className="text-gray-200 hover:text-[#d6ad65] transition-colors">
-                Galerie
-              </a>
-              {onOffersClick ? (
-                <button
-                  type="button"
-                  onClick={onOffersClick}
-                  className="text-gray-200 hover:text-[#d6ad65] transition-colors"
-                >
-                  Deals
-                </button>
-              ) : (
-                <Link href="/contact" className="text-gray-200 hover:text-[#d6ad65] transition-colors">
-                  Deals
-                </Link>
-              )}
-              <Link href="/contact" className="text-gray-200 hover:text-[#d6ad65] transition-colors">
-                Kontakt
+                Contact
               </Link>
             </nav>
           )}
 
-          {/* 3. RIGHT: ADDRESS, HOURS, CART & BESTELLEN BUTTON (Exact Original Header) */}
-          <div className="flex items-center gap-4 sm:gap-6 shrink-0 text-xs">
-            {/* Address */}
-            <div className="hidden xl:flex items-center gap-1.5 text-gray-300">
-              <MapPin className="w-3.5 h-3.5 text-[#d6ad65]" />
-              <span className="text-[11px] text-gray-300">{addressShort}</span>
-            </div>
+          {/* Right Actions */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {onSearchClick && (
+              <button
+                type="button"
+                onClick={onSearchClick}
+                aria-label="Search menu"
+                className="p-2 rounded-full border border-[#C5A46D]/25 bg-[#171310]/60 text-[#FFF1DC]/80 hover:text-[#C5A46D] hover:border-[#C5A46D]/60 transition-all"
+              >
+                <Search className="w-4 h-4" />
+              </button>
+            )}
 
-            {/* Hours */}
-            <div className="hidden 2xl:flex items-center gap-1.5 text-gray-300">
-              <Clock className="w-3.5 h-3.5 text-[#d6ad65]" />
-              <span className="text-[11px] text-gray-300">{hoursShort}</span>
-            </div>
+            {onReserveClick && (
+              <button
+                type="button"
+                onClick={onReserveClick}
+                className="hidden md:flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#C5A46D]/40 bg-[#171310]/60 hover:bg-[#C5A46D]/15 text-[#FFF1DC] text-xs font-semibold tracking-wider transition-all"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#C5A46D]" />
+                <span>Reserve</span>
+              </button>
+            )}
 
-            {/* Shopping Cart Pill */}
+            {/* Cart Button */}
             <button
               type="button"
+              id="cart-button"
               onClick={() => setIsCartOpen(true)}
-              className="relative p-2 text-white hover:text-[#d6ad65] transition-colors flex items-center"
-              aria-label="Warenkorb"
+              className="relative flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#A52A32] hover:bg-[#be313a] border border-[#C5A46D]/60 text-[#FFF1DC] text-xs font-semibold tracking-wider shadow-[0_6px_24px_rgba(165,42,50,0.45)] transition-all active:scale-95"
+              aria-label="Open order cart"
             >
-              <ShoppingBag className="w-5 h-5 text-[#d6ad65]" />
+              <ShoppingBag className="w-4 h-4 text-[#FFF1DC]" />
+              <span className="hidden sm:inline">
+                {totalItemsCount > 0 ? `€${subtotal.toFixed(2)}` : 'Order'}
+              </span>
               {totalItemsCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-[#b51f32] text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center animate-bounce">
+                <motion.span
+                  key={totalItemsCount}
+                  initial={{ scale: 1.8 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 500, damping: 14 }}
+                  className="bg-[#FFF1DC] text-[#171310] text-[10px] font-black min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center"
+                >
                   {totalItemsCount}
-                </span>
+                </motion.span>
               )}
             </button>
 
-            {/* Bestellen Button (Original Golden Pill) */}
-            <button
-              type="button"
-              onClick={onOrderNowClick}
-              className="px-5 py-2 rounded-full border border-[#d6ad65] hover:bg-[#d6ad65]/20 text-white font-semibold text-xs tracking-wide transition-all shadow-[0_0_15px_rgba(214,173,101,0.2)] hover:scale-105 active:scale-95 flex items-center gap-1.5"
-            >
-              <span>Bestellen</span>
-              <span className="text-[#d6ad65]">→</span>
-            </button>
-
-            {/* Mobile Menu Hamburger */}
+            {/* Mobile Hamburger */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-full bg-[#14141d] border border-white/10 text-gray-300 hover:text-white"
+              className="lg:hidden p-2 rounded-full bg-[#171310]/80 border border-[#C5A46D]/30 text-[#FFF1DC]"
+              aria-label="Toggle menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <MenuIcon className="w-5 h-5" />}
             </button>
@@ -199,45 +167,33 @@ export default function Navbar({
         </div>
       </header>
 
-      {/* MOBILE MENU */}
+      {/* Mobile Menu Overlay */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-40 bg-black/95 backdrop-blur-2xl lg:hidden pt-24 px-6 pb-12 flex flex-col justify-between animate-in fade-in duration-200">
-          <nav className="space-y-2 text-base font-semibold">
-            <Link
-              href="/"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-3 px-4 rounded-2xl bg-[#d6ad65]/20 text-[#d6ad65]"
-            >
-              🍱 Home & Speisekarte
-            </Link>
+        <div className="fixed inset-0 z-40 bg-[#171310]/98 backdrop-blur-2xl lg:hidden pt-24 px-6 pb-10 flex flex-col justify-between">
+          <nav className="space-y-2 text-base font-medium">
+            {navLinks.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="block py-3 px-4 rounded-2xl text-[#FFF1DC] hover:bg-[#C5A46D]/15 hover:text-[#C5A46D] transition-colors font-jp tracking-wider"
+              >
+                {item.label}
+              </a>
+            ))}
             <Link
               href="/contact"
               onClick={() => setMobileMenuOpen(false)}
-              className="block py-3 px-4 rounded-2xl text-gray-200 hover:bg-white/5"
+              className="block py-3 px-4 rounded-2xl text-[#FFF1DC]/80 hover:bg-[#C5A46D]/15 transition-colors"
             >
-              📍 Kontakt & VIP Club
-            </Link>
-            <Link
-              href="/datenschutz"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-3 px-4 rounded-2xl text-gray-200 hover:bg-white/5"
-            >
-              🛡️ Datenschutzerklärung
-            </Link>
-            <Link
-              href="/impressum"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-3 px-4 rounded-2xl text-gray-200 hover:bg-white/5"
-            >
-              ⚖️ Impressum
+              Contact & Location
             </Link>
           </nav>
 
-          <div className="pt-6 border-t border-white/10 space-y-2 text-xs text-gray-400">
-            <p className="text-white font-bold">KAIRO FUSION Berlin Mitte</p>
-            <p>📍 Friedrichstraße 142, 10117 Berlin</p>
-            <p>📞 Hotline: +49 30 9876 5432</p>
-            <p>⏰ Täglich: 11:30 - 23:00 Uhr</p>
+          <div className="pt-6 border-t border-[#C5A46D]/20 space-y-1.5 text-xs text-[#FFF1DC]/60">
+            <p className="text-[#FFF1DC] font-jp font-bold tracking-widest">{brandName}</p>
+            <p>{settings?.address ? `${settings.address}, ${settings.city || ''}` : 'Friedrichstraße 142, Berlin'}</p>
+            <p>{settings?.phone || '+49 15204481954'}</p>
           </div>
         </div>
       )}
