@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
-import { getDatabase, saveDatabase } from '@/lib/db';
+import { getDatabaseAsync, saveDatabaseAsync } from '@/lib/db';
 import { ContactMessage } from '@/lib/types';
 
 export async function GET() {
   try {
-    const db = getDatabase();
+    const db = await getDatabaseAsync();
     return NextResponse.json({ messages: db.contactMessages || [] });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to fetch messages' }, { status: 500 });
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const db = getDatabase();
+    const db = await getDatabaseAsync();
     if (!db.contactMessages) db.contactMessages = [];
 
     const newMessage: ContactMessage = {
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
     };
 
     db.contactMessages.unshift(newMessage);
-    saveDatabase(db);
+    await saveDatabaseAsync(db);
 
     return NextResponse.json({
       success: true,

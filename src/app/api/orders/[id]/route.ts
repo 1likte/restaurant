@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getDatabase, saveDatabase } from '@/lib/db';
+import { getDatabaseAsync, saveDatabaseAsync } from '@/lib/db';
 import { OrderStatus } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -10,7 +10,7 @@ export async function GET(
   { params }: { params: { id: string } }
 ) {
   try {
-    const db = getDatabase();
+    const db = await getDatabaseAsync();
     const order = db.orders.find(
       (o) => o.id === params.id || o.orderNumber.toUpperCase() === params.id.toUpperCase()
     );
@@ -29,7 +29,7 @@ export async function PATCH(
 ) {
   try {
     const body = await req.json();
-    const db = getDatabase();
+    const db = await getDatabaseAsync();
     const order = db.orders.find((o) => o.id === params.id);
 
     if (!order) {
@@ -44,7 +44,7 @@ export async function PATCH(
     }
     order.updatedAt = new Date().toISOString();
 
-    saveDatabase(db);
+    await saveDatabaseAsync(db);
     return NextResponse.json({ order, message: 'Status aktualisiert' });
   } catch (error) {
     return NextResponse.json({ error: 'Update failed' }, { status: 500 });
@@ -56,14 +56,14 @@ export async function DELETE(
   { params }: { params: { id: string } }
 ) {
   try {
-    const db = getDatabase();
+    const db = await getDatabaseAsync();
     const index = db.orders.findIndex((o) => o.id === params.id);
     if (index === -1) {
       return NextResponse.json({ error: 'Bestellung nicht gefunden' }, { status: 404 });
     }
 
     db.orders.splice(index, 1);
-    saveDatabase(db);
+    await saveDatabaseAsync(db);
     return NextResponse.json({ message: 'Bestellung gelöscht' });
   } catch (error) {
     return NextResponse.json({ error: 'Delete failed' }, { status: 500 });

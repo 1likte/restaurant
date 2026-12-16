@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getDatabase, saveDatabase } from '@/lib/db';
+import { getDatabaseAsync, saveDatabaseAsync } from '@/lib/db';
 import { Coupon } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -7,7 +7,7 @@ export const revalidate = 0;
 
 export async function GET() {
   try {
-    const db = getDatabase();
+    const db = await getDatabaseAsync();
     return NextResponse.json(
       { coupons: db.coupons },
       {
@@ -26,7 +26,7 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const db = getDatabase();
+    const db = await getDatabaseAsync();
 
     // If request contains code and subtotal -> validate coupon for cart
     if (body.subtotal !== undefined && body.code) {
@@ -69,7 +69,7 @@ export async function POST(req: Request) {
       db.coupons.push(newCoupon);
     }
 
-    saveDatabase(db);
+    await saveDatabaseAsync(db);
     return NextResponse.json({ coupon: newCoupon, message: 'Gutschein gespeichert' }, { status: 201 });
   } catch (error) {
     return NextResponse.json({ error: 'Fehler beim Gutschein-Vorgang' }, { status: 500 });
@@ -80,7 +80,7 @@ export async function DELETE(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const code = searchParams.get('code');
-    const db = getDatabase();
+    const db = await getDatabaseAsync();
 
     const idx = db.coupons.findIndex((c) => c.code === code);
     if (idx === -1) {
@@ -88,7 +88,7 @@ export async function DELETE(req: Request) {
     }
 
     db.coupons.splice(idx, 1);
-    saveDatabase(db);
+    await saveDatabaseAsync(db);
     return NextResponse.json({ message: 'Gutschein gelöscht' });
   } catch (error) {
     return NextResponse.json({ error: 'Delete coupon failed' }, { status: 500 });

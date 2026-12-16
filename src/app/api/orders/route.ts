@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getDatabase, saveDatabase } from '@/lib/db';
+import { getDatabaseAsync, saveDatabaseAsync } from '@/lib/db';
 import { Order } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -7,7 +7,7 @@ export const revalidate = 0;
 
 export async function GET() {
   try {
-    const db = getDatabase();
+    const db = await getDatabaseAsync();
     return NextResponse.json(
       { orders: db.orders },
       {
@@ -26,7 +26,7 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const db = getDatabase();
+    const db = await getDatabaseAsync();
 
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
     const orderNumber = `KF-${randomSuffix}`;
@@ -65,7 +65,7 @@ export async function POST(req: Request) {
     }
 
     db.orders.unshift(newOrder);
-    saveDatabase(db);
+    await saveDatabaseAsync(db);
 
     return NextResponse.json(
       { order: newOrder, message: 'Bestellung erfolgreich aufgegeben' },

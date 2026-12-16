@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
-import { getDatabase, saveDatabase } from '@/lib/db';
+import { getDatabaseAsync, saveDatabaseAsync } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export async function GET() {
   try {
-    const db = getDatabase();
+    const db = await getDatabaseAsync();
     return NextResponse.json(
       { settings: db.settings },
       {
@@ -25,7 +25,7 @@ export async function GET() {
 export async function PUT(req: Request) {
   try {
     const body = await req.json();
-    const db = getDatabase();
+    const db = await getDatabaseAsync();
 
     db.settings = {
       ...db.settings,
@@ -35,7 +35,7 @@ export async function PUT(req: Request) {
       freeDeliveryThreshold: parseFloat(body.freeDeliveryThreshold) || db.settings.freeDeliveryThreshold,
     };
 
-    saveDatabase(db);
+    await saveDatabaseAsync(db);
     return NextResponse.json({ settings: db.settings, message: 'Einstellungen erfolgreich gespeichert' });
   } catch (error) {
     return NextResponse.json({ error: 'Update settings failed' }, { status: 500 });

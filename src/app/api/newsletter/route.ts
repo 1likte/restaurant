@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
-import { getDatabase, saveDatabase } from '@/lib/db';
+import { getDatabaseAsync, saveDatabaseAsync } from '@/lib/db';
 import { NewsletterSubscriber } from '@/lib/types';
 
 export async function GET() {
   try {
-    const db = getDatabase();
+    const db = await getDatabaseAsync();
     return NextResponse.json({ subscribers: db.newsletterSubscribers || [] });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to fetch subscribers' }, { status: 500 });
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const db = getDatabase();
+    const db = await getDatabaseAsync();
     if (!db.newsletterSubscribers) db.newsletterSubscribers = [];
 
     const normalizedEmail = String(email).trim().toLowerCase();
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
       db.newsletterSubscribers.unshift(subscriberData);
     }
 
-    saveDatabase(db);
+    await saveDatabaseAsync(db);
 
     return NextResponse.json({
       success: true,

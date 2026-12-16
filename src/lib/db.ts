@@ -338,6 +338,80 @@ const INITIAL_ORDERS: Order[] = [
 ];
 
 const TMP_DB_PATH = path.join('/tmp', 'kalkan-database.json');
+const REDIS_DB_KEY = 'kalkan_restaurant_db_v1';
+
+function getRedisConfig(): { url: string; token: string } | null {
+  const url =
+    process.env.UPSTASH_REDIS_REST_URL ||
+    process.env.KV_REST_API_URL ||
+    '';
+  const token =
+    process.env.UPSTASH_REDIS_REST_TOKEN ||
+    process.env.KV_REST_API_TOKEN ||
+    '';
+  if (!url || !token) return null;
+  return { url: url.replace(/\/$/, ''), token };
+}
+
+export function isCloudDbEnabled(): boolean {
+  return getRedisConfig() !== null;
+}
+
+export async function redisGet(key: string): Promise<string | null> {
+  const cfg = getRedisConfig();
+  if (!cfg) return null;
+  const res = await fetch(`${cfg.url}/get/${encodeURIComponent(key)}`, {
+    headers: { Authorization: `Bearer ${cfg.token}` },
+    cache: 'no-store',
+  });
+  if (!res.ok) return null;
+  const data = (await res.json()) as { result?: string | null };
+  return typeof data.result === 'string' ? data.result : null;
+}
+
+export async function redisSet(key: string, value: string): Promise<boolean> {
+  const cfg = getRedisConfig();
+  if (!cfg) return false;
+  const res = await fetch(`${cfg.url}/set/${encodeURIComponent(key)}`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${cfg.token}`,
+      'Content-Type': 'text/plain; charset=utf-8',
+    },
+    body: value,
+    cache: 'no-store',
+  });
+  return res.ok;
+}
+
+export async function getDatabaseAsync(): Promise<DatabaseSchema> {
+  if (isCloudDbEnabled()) {
+    try {
+      const raw = await redisGet(REDIS_DB_KEY);
+      if (raw) {
+        return JSON.parse(raw) as DatabaseSchema;
+      }
+      // First run on cloud: seed Upstash Redis from bundled data/database.json
+      const seed = getDatabase();
+      await redisSet(REDIS_DB_KEY, JSON.stringify(seed));
+      return seed;
+    } catch (err) {
+      console.error('Upstash Redis read error, falling back to bundled DB:', err);
+    }
+  }
+  return getDatabase();
+}
+
+export async function saveDatabaseAsync(data: DatabaseSchema): Promise<void> {
+  if (isCloudDbEnabled()) {
+    const ok = await redisSet(REDIS_DB_KEY, JSON.stringify(data));
+    if (!ok) {
+      throw new Error('Failed to write database to Upstash Redis');
+    }
+    return;
+  }
+  saveDatabase(data);
+}
 
 export function getDatabase(): DatabaseSchema {
   try {

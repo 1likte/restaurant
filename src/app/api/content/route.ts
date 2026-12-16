@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
-import { getDatabase, saveDatabase } from '@/lib/db';
+import { getDatabaseAsync, saveDatabaseAsync } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export async function GET() {
   try {
-    const db = getDatabase();
+    const db = await getDatabaseAsync();
     return NextResponse.json(
       { content: db.content },
       {
@@ -25,14 +25,14 @@ export async function GET() {
 export async function PUT(req: Request) {
   try {
     const body = await req.json();
-    const db = getDatabase();
+    const db = await getDatabaseAsync();
 
     db.content = {
       ...db.content,
       ...body,
     };
 
-    saveDatabase(db);
+    await saveDatabaseAsync(db);
     return NextResponse.json({ content: db.content, message: 'Inhalte erfolgreich aktualisiert' });
   } catch (error) {
     return NextResponse.json({ error: 'Update content failed' }, { status: 500 });

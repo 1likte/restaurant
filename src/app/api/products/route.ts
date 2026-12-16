@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getDatabase, saveDatabase } from '@/lib/db';
+import { getDatabaseAsync, saveDatabaseAsync } from '@/lib/db';
 import { Product } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -7,7 +7,7 @@ export const revalidate = 0;
 
 export async function GET() {
   try {
-    const db = getDatabase();
+    const db = await getDatabaseAsync();
     return NextResponse.json(
       { products: db.products },
       {
@@ -26,7 +26,7 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const db = getDatabase();
+    const db = await getDatabaseAsync();
 
     const newProduct: Product = {
       id: `prod-${Date.now()}`,
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
     };
 
     db.products.unshift(newProduct);
-    saveDatabase(db);
+    await saveDatabaseAsync(db);
 
     return NextResponse.json({ product: newProduct, message: 'Produkt erfolgreich erstellt' }, { status: 201 });
   } catch (error) {
