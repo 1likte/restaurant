@@ -90,17 +90,17 @@ export default function CheckoutPage() {
     setErrorMessage('');
 
     if (subtotal < minOrderAmount) {
-      setErrorMessage(`Der Mindestbestellwert beträgt €${minOrderAmount.toFixed(2)}.`);
+      setErrorMessage(`Minimum order amount is €${minOrderAmount.toFixed(2)}.`);
       return;
     }
 
     if (!formData.name || !formData.phone) {
-      setErrorMessage('Bitte füllen Sie mindestens Name und Telefonnummer aus.');
+      setErrorMessage('Please enter your name and phone number.');
       return;
     }
 
     if (selectedDeliveryType === 'delivery' && (!formData.street || !formData.houseNumber)) {
-      setErrorMessage('Bitte geben Sie Ihre vollständige Lieferadresse an.');
+      setErrorMessage('Please enter your complete delivery address.');
       return;
     }
 
@@ -143,11 +143,11 @@ export default function CheckoutPage() {
         clearCart();
         router.push(`/order-status/${data.order.orderNumber}`);
       } else {
-        setErrorMessage(data.error || 'Fehler beim Absenden der Bestellung.');
+        setErrorMessage(data.error || 'Failed to place your order.');
         setIsSubmitting(false);
       }
     } catch (err) {
-      setErrorMessage('Verbindungsfehler zum Server. Bitte versuchen Sie es erneut.');
+      setErrorMessage('Connection error. Please try again.');
       setIsSubmitting(false);
     }
   };
@@ -162,11 +162,11 @@ export default function CheckoutPage() {
             href="/#menu"
             className="inline-flex items-center gap-2 text-xs font-semibold text-brand-gold hover:underline"
           >
-            <ArrowLeft className="w-4 h-4" /> Zurück zum Menü
+            <ArrowLeft className="w-4 h-4" /> Back to Menu
           </Link>
           <div className="flex items-center gap-2 text-xs text-gray-400">
             <ShieldCheck className="w-4 h-4 text-brand-gold" />
-            <span>256-Bit SSL Verschlüsselt</span>
+            <span>256-Bit SSL Encrypted</span>
           </div>
         </div>
 
@@ -212,7 +212,7 @@ export default function CheckoutPage() {
                   </div>
                   <div>
                     <div className="text-xs font-bold">{t('delivery')}</div>
-                    <div className="text-[11px] text-gray-400">ca. 30-45 Min.</div>
+                    <div className="text-[11px] text-gray-400">approx. 30-45 min</div>
                   </div>
                 </button>
 
@@ -236,7 +236,7 @@ export default function CheckoutPage() {
                   </div>
                   <div>
                     <div className="text-xs font-bold">{t('pickup')}</div>
-                    <div className="text-[11px] text-gray-400">ca. 15-20 Min.</div>
+                    <div className="text-[11px] text-gray-400">approx. 15-20 min</div>
                   </div>
                 </button>
               </div>
@@ -257,7 +257,7 @@ export default function CheckoutPage() {
                     required
                     value={formData.name}
                     onChange={handleChange}
-                    placeholder="Max Mustermann"
+                    placeholder="John Doe"
                     className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-brand-gold"
                   />
                 </div>
@@ -283,7 +283,7 @@ export default function CheckoutPage() {
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  placeholder="max@example.de (für Bestellbestätigung)"
+                  placeholder="you@example.com (for order confirmation)"
                   className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-brand-gold"
                 />
               </div>
@@ -292,7 +292,7 @@ export default function CheckoutPage() {
                 <>
                   <div className="grid grid-cols-3 gap-3">
                     <div className="col-span-2 space-y-1.5">
-                      <label className="text-xs font-medium text-gray-400">Straße *</label>
+                      <label className="text-xs font-medium text-gray-400">Street *</label>
                       <input
                         type="text"
                         name="street"
@@ -304,7 +304,7 @@ export default function CheckoutPage() {
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-gray-400">Hausnummer *</label>
+                      <label className="text-xs font-medium text-gray-400">House No. *</label>
                       <input
                         type="text"
                         name="houseNumber"
@@ -351,7 +351,7 @@ export default function CheckoutPage() {
                   rows={2}
                   value={formData.notes}
                   onChange={handleChange}
-                  placeholder="z.B. Hinterhaus, 3. OG, bitte bei Müller klingeln..."
+                  placeholder="e.g. Ring bell #3, extra chopsticks, sauces on the side..."
                   className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-brand-gold"
                 />
               </div>
@@ -424,7 +424,7 @@ export default function CheckoutPage() {
                     <Store className="w-5 h-5 text-brand-gold" />
                     <div>
                       <div className="text-xs font-bold text-white">{t('payRestaurant')}</div>
-                      <div className="text-[11px] text-gray-400">EC-Karte oder Bargeld an der Kasse</div>
+                      <div className="text-[11px] text-gray-400">Card or cash at the restaurant counter</div>
                     </div>
                   </div>
                   <div
@@ -443,7 +443,7 @@ export default function CheckoutPage() {
           <div className="lg:col-span-5 space-y-6">
             <div className="p-6 bg-[#111116] border border-white/5 rounded-3xl space-y-5 sticky top-28">
               <h2 className="font-serif text-lg font-bold text-white tracking-wide border-b border-white/5 pb-3">
-                {t('orderSummary')} ({cart.length} {cart.length === 1 ? 'Artikel' : 'Artikel'})
+                {t('orderSummary')} ({cart.length} {cart.length === 1 ? 'Item' : 'Items'})
               </h2>
 
               {/* Items preview with editable per-item notes */}
@@ -479,7 +479,7 @@ export default function CheckoutPage() {
                         type="text"
                         value={item.notes || ''}
                         onChange={(e) => updateItemNote(item.cartItemId, e.target.value)}
-                        placeholder="Ürün notu (acısız, baharatsız, sossuz...)"
+                        placeholder="Item note (no spice, no sauce, allergy...)"
                         maxLength={140}
                         className="w-full pl-7 pr-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10 focus:border-brand-gold text-[11px] text-white placeholder:text-gray-500 outline-none"
                       />
@@ -496,7 +496,7 @@ export default function CheckoutPage() {
                 </div>
                 {discount > 0 && (
                   <div className="flex justify-between text-green-400">
-                    <span>Gutscheinrabatt ({coupon?.code})</span>
+                    <span>Coupon Discount ({coupon?.code})</span>
                     <span>-€{discount.toFixed(2)}</span>
                   </div>
                 )}

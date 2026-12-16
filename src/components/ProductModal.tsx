@@ -99,19 +99,8 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
     }, 450);
   };
 
-  const displayName =
-    lang === 'tr' && product.nameTr
-      ? product.nameTr
-      : lang === 'en' && product.nameEn
-        ? product.nameEn
-        : product.name;
-
-  const displayDesc =
-    lang === 'tr' && product.descriptionTr
-      ? product.descriptionTr
-      : lang === 'en' && product.descriptionEn
-        ? product.descriptionEn
-        : product.description;
+  const displayName = product.nameEn || product.name;
+  const displayDesc = product.descriptionEn || product.description;
 
   return (
     <>
@@ -223,7 +212,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
                 <div className="p-3.5 rounded-2xl bg-[#120e0c] border border-[#C5A46D]/20 flex items-start gap-2.5 text-xs text-[#FFF1DC]/75">
                   <ShieldAlert className="w-4 h-4 text-[#C5A46D] shrink-0 mt-0.5" />
                   <div>
-                    <strong className="text-[#FFF1DC]">Allergene &amp; Inhaltsstoffe: </strong>
+                    <strong className="text-[#FFF1DC]">Allergens &amp; Ingredients: </strong>
                     <span>{product.allergens.join(', ')}</span>
                   </div>
                 </div>

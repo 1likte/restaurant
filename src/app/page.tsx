@@ -379,10 +379,10 @@ export default function HomePage() {
 
                     <div className="p-3.5 flex-1 flex flex-col">
                       <h3 className="font-jp font-bold text-sm text-[#FFF1DC] group-hover:text-[#C5A46D] transition-colors leading-snug line-clamp-1">
-                        {product.name}
+                        {product.nameEn || product.name}
                       </h3>
                       <p className="text-[11px] text-[#FFF1DC]/60 mt-1 line-clamp-2 flex-1 leading-relaxed">
-                        {product.description}
+                        {product.descriptionEn || product.description}
                       </p>
 
                       <div className="mt-3 pt-2.5 border-t border-[#C5A46D]/15 flex items-center justify-between gap-1.5">
@@ -517,8 +517,8 @@ export default function HomePage() {
                   className="w-full py-2.5 px-2 flex items-center justify-between text-left hover:bg-white/5 rounded-lg transition-colors"
                 >
                   <div>
-                    <div className="font-jp font-semibold text-sm text-[#FFF1DC]">{p.name}</div>
-                    <div className="text-xs text-[#FFF1DC]/55 line-clamp-1">{p.description}</div>
+                    <div className="font-jp font-semibold text-sm text-[#FFF1DC]">{p.nameEn || p.name}</div>
+                    <div className="text-xs text-[#FFF1DC]/55 line-clamp-1">{p.descriptionEn || p.description}</div>
                   </div>
                   <span className="text-xs font-bold text-[#C5A46D] ml-3 shrink-0">
                     {currency}
