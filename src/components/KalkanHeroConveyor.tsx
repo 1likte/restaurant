@@ -137,9 +137,9 @@ export default function KalkanHeroConveyor({
         const t = (o * 2 * Math.PI) / n;
         const dp = Math.cos(t);
         const k = (dp + 1) / 2;
-        const x = Math.sin(t) * W * (W < 700 ? 0.34 : 0.38);
-        const y = dp * H * 0.21 - H * 0.13;
-        const scale = 0.32 + 0.68 * k * k;
+        const x = Math.sin(t) * W * (W < 700 ? 0.34 : 0.36);
+        const y = dp * H * 0.16 - H * 0.14;
+        const scale = 0.34 + 0.66 * k * k;
         el.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${scale.toFixed(3)})`;
         el.style.zIndex = String(Math.round(k * 100));
         el.style.opacity = String((0.45 + 0.55 * k).toFixed(3));
@@ -251,7 +251,7 @@ export default function KalkanHeroConveyor({
   };
 
   const ghostWord = currentDish.name.split(' ')[0].toUpperCase();
-  const ghostVw = (52 / Math.max(6, ghostWord.length)).toFixed(2);
+  const ghostVw = Math.min(5.8, 38 / Math.max(6, ghostWord.length)).toFixed(2);
 
   return (
     <>
@@ -281,21 +281,21 @@ export default function KalkanHeroConveyor({
           style={{ background: 'var(--c2)' }}
         />
 
-        {/* Giant Ghost Watermark Typography — compact and centered cleanly between left info and right card */}
+        {/* Compact Ghost Watermark Typography — sits cleanly above the lifted center plate */}
         <div
           key={`ghost-${safeIdx}`}
           aria-hidden="true"
-          className={`absolute left-1/2 top-[48%] sm:top-[29%] -translate-x-1/2 -translate-y-1/2 z-[3] font-jp font-black whitespace-nowrap pointer-events-none select-none transition-all duration-700 ${
+          className={`absolute left-1/2 top-[43%] sm:top-[22%] -translate-x-1/2 -translate-y-1/2 z-[3] font-jp font-black whitespace-nowrap pointer-events-none select-none transition-all duration-700 ${
             textSwitching ? 'opacity-0 scale-95' : 'opacity-100 scale-100'
           }`}
           style={{
-            fontSize: `clamp(1.8rem, ${ghostVw}vw, 7.5rem)`,
+            fontSize: `clamp(1.5rem, ${ghostVw}vw, 4.6rem)`,
             lineHeight: 0.95,
-            letterSpacing: '0.05em',
-            maxWidth: '88vw',
+            letterSpacing: '0.06em',
+            maxWidth: '52vw',
             textAlign: 'center',
             color: 'color-mix(in srgb, var(--c3) 14%, transparent)',
-            WebkitTextStroke: '1.5px color-mix(in srgb, var(--c3) 42%, transparent)',
+            WebkitTextStroke: '1.25px color-mix(in srgb, var(--c3) 40%, transparent)',
           }}
         >
           {ghostWord}
@@ -324,29 +324,29 @@ export default function KalkanHeroConveyor({
           ))}
         </div>
 
-        {/* Dish Info HUD (Top Left) */}
+        {/* Dish Info HUD (Top Left — compact so it never overlaps the lifted plates) */}
         <div
-          className={`absolute left-[5vw] right-[5vw] top-[72px] sm:top-[104px] max-w-[540px] z-30 pointer-events-none transition-all duration-300 ${
+          className={`absolute left-[4vw] right-[4vw] top-[70px] sm:top-[92px] max-w-[390px] z-30 pointer-events-none transition-all duration-300 ${
             textSwitching ? 'opacity-0 translate-y-2.5' : 'opacity-100 translate-y-0'
           }`}
         >
-          <div className="flex items-center gap-2.5 sm:gap-3 mb-1.5 sm:mb-2">
-            <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.22em] sm:tracking-[0.26em] uppercase text-[#C5A46D] truncate">
+          <div className="flex items-center gap-2.5 mb-1.5">
+            <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-[#C5A46D] truncate">
               {tagline}
             </span>
-            <span className="font-jp text-[11px] sm:text-xs text-[#FFF1DC]/60 border-l border-[#C5A46D]/40 pl-2.5 sm:pl-3 shrink-0">
+            <span className="font-jp text-[11px] text-[#FFF1DC]/60 border-l border-[#C5A46D]/40 pl-2.5 shrink-0">
               {currentDish.jp}
             </span>
           </div>
 
           <h1
-            className="font-jp font-black text-[clamp(1.9rem,8vw,4.8rem)] leading-[1.02] tracking-tight mb-2 sm:mb-3 drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)]"
+            className="font-jp font-black text-[clamp(1.45rem,3.3vw,2.75rem)] leading-[1.06] tracking-tight mb-2 drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)]"
             style={{ color: 'var(--c3)' }}
           >
             {currentDish.name}
           </h1>
 
-          <p className="text-xs sm:text-base text-[#FFF1DC]/85 max-w-[44ch] leading-relaxed line-clamp-2 sm:line-clamp-none">
+          <p className="text-xs sm:text-[13px] text-[#FFF1DC]/85 max-w-[38ch] leading-relaxed line-clamp-2 sm:line-clamp-3">
             {currentDish.description}
           </p>
 
@@ -454,14 +454,14 @@ export default function KalkanHeroConveyor({
           </div>
         </div>
 
-        {/* Draggable Orbital Plate Stage */}
+        {/* Draggable Orbital Plate Stage — lifted cleanly above bottom arrow controls */}
         <div
           ref={stageRef}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
-          className="absolute inset-x-0 bottom-0 h-[48svh] sm:h-[56svh] cursor-grab active:cursor-grabbing z-10 touch-pan-y"
+          className="absolute inset-x-0 bottom-[74px] sm:bottom-[84px] h-[44svh] sm:h-[50svh] cursor-grab active:cursor-grabbing z-10 touch-pan-y"
         >
           {dishes.map((dish, i) => (
             <div
