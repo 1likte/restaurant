@@ -32,17 +32,20 @@ export default function KalkanLoader({
       onClick={() => setGone(true)}
       role="status"
       aria-label="Loading Kalkan Restaurant"
-      className="fixed inset-0 z-[300] bg-[#171310] grid place-items-center cursor-pointer animate-kalkan-loader"
+      className="fixed inset-0 z-[300] bg-[#171310] flex items-center justify-center overflow-hidden cursor-pointer animate-kalkan-loader"
     >
       {/* Rising Crimson Sun */}
-      <div className="absolute w-[58vmin] h-[58vmin] rounded-full bg-gradient-to-b from-[#c9333d] to-[#A52A32] shadow-[0_0_120px_rgba(165,42,50,0.65)] animate-kalkan-rise" />
+      <div
+        aria-hidden="true"
+        className="absolute w-[56vmin] h-[56vmin] rounded-full bg-gradient-to-b from-[#c9333d] to-[#A52A32] shadow-[0_0_120px_rgba(165,42,50,0.65)] animate-kalkan-rise"
+      />
 
       {/* Title */}
-      <div className="relative text-center px-6 animate-kalkan-fade">
-        <p className="text-[11px] uppercase tracking-[0.4em] text-[#C5A46D] mb-3 font-medium">
+      <div className="relative z-10 text-center px-6 animate-kalkan-fade">
+        <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.38em] text-[#C5A46D] mb-3 font-medium">
           {brandSubtitle}
         </p>
-        <h1 className="font-jp font-black text-[clamp(1.6rem,6vw,3.6rem)] leading-none text-[#FFF1DC] drop-shadow-[0_6px_28px_rgba(0,0,0,0.6)]">
+        <h1 className="font-jp font-black uppercase text-[clamp(1.5rem,6vw,3.6rem)] leading-none text-[#FFF1DC] drop-shadow-[0_6px_28px_rgba(0,0,0,0.6)]">
           {brandName}
         </h1>
       </div>

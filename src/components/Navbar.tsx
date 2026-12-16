@@ -57,7 +57,7 @@ export default function Navbar({
   return (
     <>
       <header
-        className={`fixed top-0 inset-x-0 w-full max-w-[100vw] overflow-hidden z-50 h-16 sm:h-20 select-none transition-all duration-500 ${
+        className={`fixed top-0 inset-x-0 w-full max-w-[100vw] overflow-hidden z-[70] h-16 sm:h-20 select-none transition-all duration-500 ${
           scrolled
             ? 'bg-[#171310]/85 backdrop-blur-xl border-b border-[#C5A46D]/25 shadow-[0_8px_32px_rgba(0,0,0,0.6)]'
             : 'bg-gradient-to-b from-[#171310]/80 to-transparent border-b border-transparent'
@@ -169,7 +169,7 @@ export default function Navbar({
 
       {/* Mobile Menu Overlay */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-40 bg-[#171310]/98 backdrop-blur-2xl lg:hidden pt-20 px-6 pb-8 flex flex-col justify-between overflow-y-auto">
+        <div className="fixed inset-0 z-[60] bg-[#171310]/98 backdrop-blur-2xl lg:hidden pt-20 px-6 pb-8 flex flex-col justify-between overflow-y-auto">
           <div className="space-y-4">
             {/* Top Social Media Icons Bar */}
             <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#C5A46D]/20">

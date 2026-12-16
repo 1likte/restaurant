@@ -105,7 +105,7 @@ export default function KalkanSushiAssembly({
       ref={secRef}
       className="relative h-[240vh] sm:h-[300vh] bg-[#120e0c]"
     >
-      <div className="sticky top-0 h-[100svh] flex flex-col items-center justify-center px-4 sm:px-[5vw] pt-14 sm:pt-0 text-center overflow-hidden">
+      <div className="sticky top-0 h-[100svh] flex flex-col items-center justify-center px-4 sm:px-[5vw] pt-16 sm:pt-20 pb-4 text-center overflow-hidden">
         <p className="text-[11px] uppercase tracking-[0.35em] text-[#C5A46D] mb-2">
           Scroll to Assemble · Click Any Layer
         </p>

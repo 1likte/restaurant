@@ -122,6 +122,7 @@ export default function KalkanHeroConveyor({
   useEffect(() => {
     let rafId = 0;
     const n = dishes.length;
+    plateElsRef.current.length = n;
 
     const layout = () => {
       const st = stageRef.current;

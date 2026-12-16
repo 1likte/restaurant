@@ -360,8 +360,13 @@ export function isCloudDbEnabled(): boolean {
 export async function redisGet(key: string): Promise<string | null> {
   const cfg = getRedisConfig();
   if (!cfg) return null;
-  const res = await fetch(`${cfg.url}/get/${encodeURIComponent(key)}`, {
-    headers: { Authorization: `Bearer ${cfg.token}` },
+  const res = await fetch(cfg.url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${cfg.token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(['GET', key]),
     cache: 'no-store',
   });
   if (!res.ok) return null;
@@ -372,16 +377,20 @@ export async function redisGet(key: string): Promise<string | null> {
 export async function redisSet(key: string, value: string): Promise<boolean> {
   const cfg = getRedisConfig();
   if (!cfg) return false;
-  const res = await fetch(`${cfg.url}/set/${encodeURIComponent(key)}`, {
+  const res = await fetch(cfg.url, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${cfg.token}`,
-      'Content-Type': 'text/plain; charset=utf-8',
+      'Content-Type': 'application/json',
     },
-    body: value,
+    body: JSON.stringify(['SET', key, value]),
     cache: 'no-store',
   });
-  return res.ok;
+  if (!res.ok) {
+    console.error('Upstash Redis SET failed:', res.status, await res.text().catch(() => ''));
+    return false;
+  }
+  return true;
 }
 
 export async function getDatabaseAsync(): Promise<DatabaseSchema> {
