@@ -7,8 +7,11 @@ interface CartContextType {
   cart: CartItem[];
   addToCart: (product: Product, quantity: number, options: CartItemOption[], extras: ProductExtra[], notes?: string) => void;
   updateQuantity: (cartItemId: string, delta: number) => void;
+  updateItemNote: (cartItemId: string, notes: string) => void;
   removeFromCart: (cartItemId: string) => void;
   clearCart: () => void;
+  orderNotes: string;
+  setOrderNotes: (notes: string) => void;
   isCartOpen: boolean;
   setIsCartOpen: (open: boolean) => void;
   coupon: Coupon | null;
@@ -31,6 +34,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [coupon, setCoupon] = useState<Coupon | null>(null);
+  const [orderNotes, setOrderNotes] = useState<string>('');
   const [selectedDeliveryType, setSelectedDeliveryType] = useState<'delivery' | 'pickup'>('delivery');
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -49,6 +53,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (savedCoupon) {
         setCoupon(JSON.parse(savedCoupon));
       }
+      const savedOrderNotes = localStorage.getItem('kalkan_order_notes');
+      if (savedOrderNotes) {
+        setOrderNotes(savedOrderNotes);
+      }
     } catch (e) {
       console.error('Error loading cart from storage', e);
     } finally {
@@ -66,10 +74,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       } else {
         localStorage.removeItem('kairo_coupon');
       }
+      if (orderNotes) {
+        localStorage.setItem('kalkan_order_notes', orderNotes);
+      } else {
+        localStorage.removeItem('kalkan_order_notes');
+      }
     } catch (e) {
       console.error('Error saving cart to storage', e);
     }
-  }, [cart, coupon, isLoaded]);
+  }, [cart, coupon, orderNotes, isLoaded]);
 
   const addToCart = (
     product: Product,
@@ -135,6 +148,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
+  const updateItemNote = (cartItemId: string, notes: string) => {
+    setCart((prev) =>
+      prev.map((item) =>
+        item.cartItemId === cartItemId ? { ...item, notes } : item
+      )
+    );
+  };
+
   const removeFromCart = (cartItemId: string) => {
     setCart((prev) => prev.filter((item) => item.cartItemId !== cartItemId));
   };
@@ -142,6 +163,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const clearCart = () => {
     setCart([]);
     setCoupon(null);
+    setOrderNotes('');
   };
 
   const subtotal = +(cart.reduce((sum, item) => sum + item.itemTotal, 0)).toFixed(2);
@@ -196,8 +218,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         cart,
         addToCart,
         updateQuantity,
+        updateItemNote,
         removeFromCart,
         clearCart,
+        orderNotes,
+        setOrderNotes,
         isCartOpen,
         setIsCartOpen,
         coupon,

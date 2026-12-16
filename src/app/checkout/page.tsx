@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Sparkles,
+  MessageSquare,
 } from 'lucide-react';
 import { useCart } from '@/lib/cart-context';
 import { useLang } from '@/lib/lang-context';
@@ -22,6 +23,9 @@ export default function CheckoutPage() {
   const router = useRouter();
   const {
     cart,
+    updateItemNote,
+    orderNotes,
+    setOrderNotes,
     subtotal,
     deliveryFee,
     discount,
@@ -43,8 +47,14 @@ export default function CheckoutPage() {
     houseNumber: '',
     zipCode: '10117',
     city: 'Berlin',
-    notes: '',
+    notes: orderNotes || '',
   });
+
+  useEffect(() => {
+    if (orderNotes && !formData.notes) {
+      setFormData((prev) => ({ ...prev, notes: orderNotes }));
+    }
+  }, [orderNotes, formData.notes]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -68,7 +78,11 @@ export default function CheckoutPage() {
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (name === 'notes') {
+      setOrderNotes(value);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -432,28 +446,44 @@ export default function CheckoutPage() {
                 {t('orderSummary')} ({cart.length} {cart.length === 1 ? 'Artikel' : 'Artikel'})
               </h2>
 
-              {/* Items preview */}
-              <div className="max-h-64 overflow-y-auto space-y-3 pr-1">
+              {/* Items preview with editable per-item notes */}
+              <div className="max-h-80 overflow-y-auto space-y-3 pr-1">
                 {cart.map((item) => (
-                  <div key={item.cartItemId} className="flex justify-between items-start text-xs gap-3">
-                    <div>
-                      <span className="font-semibold text-white">
-                        {item.quantity}x {item.product.name}
+                  <div
+                    key={item.cartItemId}
+                    className="p-2.5 rounded-xl bg-black/30 border border-white/5 space-y-1.5"
+                  >
+                    <div className="flex justify-between items-start text-xs gap-3">
+                      <div className="min-w-0">
+                        <span className="font-semibold text-white">
+                          {item.quantity}x {item.product.name}
+                        </span>
+                        {item.selectedOptions.length > 0 && (
+                          <p className="text-[10px] text-gray-400">
+                            {item.selectedOptions.map((o) => o.optionName).join(', ')}
+                          </p>
+                        )}
+                        {item.selectedExtras.length > 0 && (
+                          <p className="text-[10px] text-brand-gold">
+                            + {item.selectedExtras.map((e) => e.name).join(', ')}
+                          </p>
+                        )}
+                      </div>
+                      <span className="font-bold text-gray-200 shrink-0">
+                        €{item.itemTotal.toFixed(2)}
                       </span>
-                      {item.selectedOptions.length > 0 && (
-                        <p className="text-[10px] text-gray-400">
-                          {item.selectedOptions.map((o) => o.optionName).join(', ')}
-                        </p>
-                      )}
-                      {item.selectedExtras.length > 0 && (
-                        <p className="text-[10px] text-brand-gold">
-                          + {item.selectedExtras.map((e) => e.name).join(', ')}
-                        </p>
-                      )}
                     </div>
-                    <span className="font-bold text-gray-200">
-                      €{item.itemTotal.toFixed(2)}
-                    </span>
+                    <div className="relative">
+                      <MessageSquare className="w-3 h-3 text-[#C5A46D]/70 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={item.notes || ''}
+                        onChange={(e) => updateItemNote(item.cartItemId, e.target.value)}
+                        placeholder="Ürün notu (acısız, baharatsız, sossuz...)"
+                        maxLength={140}
+                        className="w-full pl-7 pr-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10 focus:border-brand-gold text-[11px] text-white placeholder:text-gray-500 outline-none"
+                      />
+                    </div>
                   </div>
                 ))}
               </div>

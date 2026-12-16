@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { X, Trash2, Plus, Minus, ArrowRight, Tag, ShoppingBag, CheckCircle2, AlertCircle } from 'lucide-react';
+import { X, Trash2, Plus, Minus, ArrowRight, Tag, ShoppingBag, CheckCircle2, AlertCircle, MessageSquare } from 'lucide-react';
 import { useCart } from '@/lib/cart-context';
 import { useLang } from '@/lib/lang-context';
 
@@ -12,7 +12,10 @@ export default function CartDrawer() {
     isCartOpen,
     setIsCartOpen,
     updateQuantity,
+    updateItemNote,
     removeFromCart,
+    orderNotes,
+    setOrderNotes,
     subtotal,
     deliveryFee,
     discount,
@@ -54,7 +57,7 @@ export default function CartDrawer() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden">
+    <div className="fixed inset-0 z-[110] overflow-hidden">
       {/* Backdrop */}
       <div
         onClick={() => setIsCartOpen(false)}
@@ -163,11 +166,18 @@ export default function CartDrawer() {
                         </div>
                       )}
 
-                      {item.notes && (
-                        <div className="text-[11px] italic text-gray-400 mt-0.5">
-                          &quot;{item.notes}&quot;
-                        </div>
-                      )}
+                      {/* Per-Item Special Note (Spicy, No Spice, Allergies, etc.) */}
+                      <div className="mt-2 relative">
+                        <MessageSquare className="w-3 h-3 text-[#C5A46D]/70 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          value={item.notes || ''}
+                          onChange={(e) => updateItemNote(item.cartItemId, e.target.value)}
+                          placeholder="Ürün notu (acısız, baharatsız, sossuz...)"
+                          maxLength={140}
+                          className="w-full pl-7 pr-2.5 py-1.5 rounded-lg bg-black/40 border border-white/10 focus:border-[#C5A46D] text-[11px] text-[#FFF1DC] placeholder:text-gray-500 outline-none transition-colors"
+                        />
+                      </div>
                     </div>
 
                     <div className="flex items-center justify-between mt-2 pt-2 border-t border-white/5">
@@ -195,6 +205,24 @@ export default function CartDrawer() {
                   </div>
                 </div>
               ))
+            )}
+
+            {/* Overall Order Note (Applies to Entire Order) */}
+            {cart.length > 0 && (
+              <div className="bg-[#16161e] border border-[#C5A46D]/25 rounded-2xl p-3.5 space-y-2">
+                <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#C5A46D]">
+                  <MessageSquare className="w-3.5 h-3.5" />
+                  <span>Genel Sipariş Notu (Tüm Sipariş İçin)</span>
+                </label>
+                <textarea
+                  rows={2}
+                  value={orderNotes}
+                  onChange={(e) => setOrderNotes(e.target.value)}
+                  maxLength={300}
+                  placeholder="Tüm sipariş için notunuz (ör. ekstra soya sosu, acı sos ayrı olsun, kapı zili...)"
+                  className="w-full px-3 py-2 rounded-xl bg-black/45 border border-white/10 focus:border-[#C5A46D] text-xs text-white placeholder:text-gray-500 outline-none resize-none"
+                />
+              </div>
             )}
           </div>
 
