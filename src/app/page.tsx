@@ -14,6 +14,7 @@ import {
   Users,
   Clock,
   Maximize2,
+  Play,
 } from 'lucide-react';
 import { Product, Category, RestaurantSettings, SiteContent } from '@/lib/types';
 import { useCart } from '@/lib/cart-context';
@@ -42,6 +43,7 @@ export default function HomePage() {
   const [sortBy, setSortBy] = useState<'popular' | 'price-asc' | 'price-desc'>('popular');
 
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [videoPreviewProduct, setVideoPreviewProduct] = useState<Product | null>(null);
   const [addedId, setAddedId] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [reserveOpen, setReserveOpen] = useState(false);
@@ -375,6 +377,21 @@ export default function HomePage() {
                           )}
                         </div>
                       )}
+                      {/* Bottom Right Play Video Button (when product has videoUrl) */}
+                      {product.videoUrl && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setVideoPreviewProduct(product);
+                          }}
+                          aria-label={`Play ${product.nameEn || product.name} video`}
+                          title="Watch Dish Video"
+                          className="absolute bottom-2 right-2 z-20 w-8 h-8 rounded-full bg-[#A52A32]/90 hover:bg-[#be313a] border border-[#C5A46D] text-[#FFF1DC] flex items-center justify-center shadow-[0_6px_18px_rgba(0,0,0,0.65)] transition-transform hover:scale-110 active:scale-95"
+                        >
+                          <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                        </button>
+                      )}
                     </div>
 
                     <div className="p-3.5 flex-1 flex flex-col">
@@ -475,6 +492,76 @@ export default function HomePage() {
           product={selectedProduct}
           onClose={() => setSelectedProduct(null)}
         />
+      )}
+
+      {/* Fullscreen Dish Video Lightbox (from Full Menu Play Button) */}
+      {videoPreviewProduct && videoPreviewProduct.videoUrl && (
+        <div
+          onClick={() => setVideoPreviewProduct(null)}
+          className="fixed inset-0 z-[140] bg-black/90 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-4xl bg-[#171310] border border-[#C5A46D]/45 rounded-3xl overflow-hidden shadow-[0_32px_90px_rgba(0,0,0,0.9)]"
+          >
+            <button
+              type="button"
+              onClick={() => setVideoPreviewProduct(null)}
+              aria-label="Close dish video"
+              className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/70 hover:bg-[#A52A32] border border-[#C5A46D]/50 text-[#FFF1DC] flex items-center justify-center backdrop-blur-md transition-all"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="relative w-full aspect-video bg-black">
+              <video
+                src={videoPreviewProduct.videoUrl}
+                autoPlay
+                controls
+                playsInline
+                className="w-full h-full object-cover"
+              />
+            </div>
+
+            <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#120e0c] border-t border-[#C5A46D]/20">
+              <div className="min-w-0">
+                <h3 className="font-jp font-black text-lg sm:text-xl text-[#FFF1DC]">
+                  {videoPreviewProduct.nameEn || videoPreviewProduct.name}
+                </h3>
+                <p className="text-xs text-[#FFF1DC]/70 mt-1 line-clamp-2">
+                  {videoPreviewProduct.descriptionEn || videoPreviewProduct.description}
+                </p>
+              </div>
+              <div className="flex items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const p = videoPreviewProduct;
+                    setVideoPreviewProduct(null);
+                    setSelectedProduct(p);
+                  }}
+                  className="px-4 py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-[#C5A46D]/40 text-[#FFF1DC] text-xs font-semibold uppercase tracking-wider transition-all"
+                >
+                  Details
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    addToCart(videoPreviewProduct, 1, [], []);
+                    setVideoPreviewProduct(null);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#A52A32] hover:bg-[#be313a] border border-[#C5A46D] text-[#FFF1DC] text-xs font-bold uppercase tracking-wider shadow-lg transition-all"
+                >
+                  <ShoppingBag className="w-3.5 h-3.5" />
+                  <span>
+                    Order · {currency}
+                    {(videoPreviewProduct.discountPrice ?? videoPreviewProduct.price).toFixed(2)}
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Quick Search Modal */}

@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ShoppingBag } from 'lucide-react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { Check, ShoppingBag, Play, X, Volume2, VolumeX } from 'lucide-react';
 import {
   SIGNATURE_DISHES,
   SignatureDish,
@@ -26,10 +26,16 @@ export default function KalkanHorizontalMenu({
   const secRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const videoBarRef = useRef<HTMLDivElement>(null);
+
   const [addedId, setAddedId] = useState<string | null>(null);
+  const [playingIdx, setPlayingIdx] = useState<number | null>(null);
+  const [muted, setMuted] = useState(true);
 
   const dishes = dishesProp && dishesProp.length >= 2 ? dishesProp : SIGNATURE_DISHES;
 
+  // Horizontal scroll kinematics (runs normally whenever user hasn't clicked Play)
   useEffect(() => {
     let rafId = 0;
     const update = () => {
@@ -57,6 +63,53 @@ export default function KalkanHorizontalMenu({
     };
   }, [dishes.length]);
 
+  // Auto-advance to the next Signature dish (or Full Menu if last) when the dish video finishes
+  const advanceToNextSignature = useCallback(
+    (fromIdx: number) => {
+      setPlayingIdx(null);
+      const sec = secRef.current;
+      if (!sec) return;
+      const nextIdx = fromIdx + 1;
+      if (nextIdx < dishes.length) {
+        const secTop = sec.getBoundingClientRect().top + window.scrollY;
+        const scrollable = Math.max(1, sec.offsetHeight - window.innerHeight);
+        const targetScrollY = secTop + (nextIdx / (dishes.length - 1)) * scrollable;
+        window.scrollTo({ top: targetScrollY, behavior: 'smooth' });
+      } else {
+        document.getElementById('full')?.scrollIntoView({ behavior: 'smooth' });
+      }
+    },
+    [dishes.length]
+  );
+
+  // Close video on Escape key + allow scroll-scrubbing while video is open
+  useEffect(() => {
+    if (playingIdx === null) return;
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPlayingIdx(null);
+    };
+    const onWheel = (e: WheelEvent) => {
+      const video = videoRef.current;
+      if (!video || !video.duration || Number.isNaN(video.duration)) return;
+      if (e.deltaY > 0) {
+        const nextTime = video.currentTime + (e.deltaY / 1000) * 1.4;
+        if (nextTime >= video.duration - 0.12) {
+          advanceToNextSignature(playingIdx);
+        } else {
+          video.currentTime = clamp(nextTime, 0, video.duration);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('wheel', onWheel, { passive: true });
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('wheel', onWheel);
+    };
+  }, [playingIdx, advanceToNextSignature]);
+
   const handleAdd = (index: number) => {
     const dish = dishes[index];
     addToCart(signatureToProduct(dish), 1, [], []);
@@ -69,6 +122,8 @@ export default function KalkanHorizontalMenu({
     });
     setTimeout(() => setAddedId(null), 1300);
   };
+
+  const activeVideoDish = playingIdx !== null ? dishes[playingIdx] : null;
 
   return (
     <section
@@ -135,29 +190,154 @@ export default function KalkanHorizontalMenu({
                       ) : (
                         <>
                           <ShoppingBag className="w-4 h-4" />
-                          <span>Add to Order — {currency}{dish.price.toFixed(2)}</span>
+                          <span>
+                            Add to Order — {currency}
+                            {dish.price.toFixed(2)}
+                          </span>
                         </>
                       )}
                     </button>
+
+                    {/* Small Play Video Button (Only shown when dish has a video) */}
+                    {dish.videoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setPlayingIdx(i)}
+                        style={{ borderColor: c3, color: c3 }}
+                        aria-label={`Watch ${dish.name} video`}
+                        className="inline-flex items-center gap-1.5 px-4 py-3 rounded-full border bg-black/40 hover:bg-[#A52A32] hover:border-[#C5A46D] hover:text-[#FFF1DC] text-xs font-bold uppercase tracking-[0.14em] backdrop-blur-md transition-all hover:scale-105 active:scale-95 shadow-lg"
+                      >
+                        <Play className="w-3.5 h-3.5 fill-current" />
+                        <span>Play</span>
+                      </button>
+                    )}
+
                     <span className="text-xs opacity-70 font-mono">
                       {dish.pieces} · {dish.calories}
                     </span>
                   </div>
                 </div>
 
-                {/* Plate Visual with subtle hover lift */}
-                <div
-                  className="w-[52vw] max-w-[230px] sm:max-w-none sm:w-[44vw] md:w-[min(38vw,420px)] aspect-square flex-none transition-transform duration-700 hover:scale-105 hover:rotate-6 cursor-pointer"
-                  style={{ filter: 'drop-shadow(0 30px 32px rgba(0,0,0,0.65))' }}
-                  onClick={() => handleAdd(i)}
-                  title="Click to add to order"
-                >
-                  <KalkanPlateVisual dish={dish} uid={`hmenu${i}`} />
+                {/* Plate Visual with optional subtle bottom-right Play badge */}
+                <div className="relative w-[52vw] max-w-[230px] sm:max-w-none sm:w-[44vw] md:w-[min(38vw,420px)] aspect-square flex-none">
+                  <div
+                    className="w-full h-full transition-transform duration-700 hover:scale-105 hover:rotate-6 cursor-pointer"
+                    style={{ filter: 'drop-shadow(0 30px 32px rgba(0,0,0,0.65))' }}
+                    onClick={() => (dish.videoUrl ? setPlayingIdx(i) : handleAdd(i))}
+                    title={dish.videoUrl ? 'Click to watch dish video' : 'Click to add to order'}
+                  >
+                    <KalkanPlateVisual dish={dish} uid={`hmenu${i}`} />
+                  </div>
+
+                  {dish.videoUrl && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setPlayingIdx(i);
+                      }}
+                      aria-label={`Play ${dish.name} video`}
+                      className="absolute bottom-3 right-3 z-20 w-11 h-11 rounded-full bg-[#A52A32]/90 hover:bg-[#be313a] border border-[#C5A46D] text-[#FFF1DC] flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.65)] transition-transform hover:scale-110 active:scale-95"
+                    >
+                      <Play className="w-4 h-4 fill-current ml-0.5" />
+                    </button>
+                  )}
                 </div>
               </article>
             );
           })}
         </div>
+
+        {/* Full-Bleed Cinema Dish Video Overlay (when user clicks Play on a Signature dish) */}
+        {activeVideoDish && activeVideoDish.videoUrl && playingIdx !== null && (
+          <div className="absolute inset-0 z-40 bg-[#0d0a08] flex items-center justify-center">
+            <video
+              ref={videoRef}
+              key={activeVideoDish.videoUrl}
+              src={activeVideoDish.videoUrl}
+              autoPlay
+              muted={muted}
+              playsInline
+              onTimeUpdate={(e) => {
+                const v = e.currentTarget;
+                if (videoBarRef.current && v.duration) {
+                  videoBarRef.current.style.width = `${((v.currentTime / v.duration) * 100).toFixed(1)}%`;
+                }
+              }}
+              onEnded={() => advanceToNextSignature(playingIdx)}
+              className="w-full h-full object-cover"
+            />
+
+            {/* Cinema vignette */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(13,10,8,0.6) 0%, transparent 25%, transparent 68%, rgba(13,10,8,0.9) 100%)',
+              }}
+            />
+
+            {/* Top Controls: Mute & Close */}
+            <div className="absolute top-20 sm:top-24 right-5 z-20 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setMuted((m) => !m)}
+                aria-label={muted ? 'Unmute video' : 'Mute video'}
+                className="w-10 h-10 rounded-full bg-black/60 hover:bg-black/85 border border-[#C5A46D]/45 text-[#FFF1DC] flex items-center justify-center backdrop-blur-md transition-all"
+              >
+                {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => setPlayingIdx(null)}
+                aria-label="Close dish video"
+                className="inline-flex items-center gap-1.5 px-4 h-10 rounded-full bg-black/60 hover:bg-[#A52A32] border border-[#C5A46D]/45 text-[#FFF1DC] text-xs font-bold uppercase tracking-wider backdrop-blur-md transition-all"
+              >
+                <X className="w-4 h-4" />
+                <span>Close</span>
+              </button>
+            </div>
+
+            {/* Bottom Caption, Order CTA & Progress Bar */}
+            <div className="absolute bottom-8 inset-x-5 sm:inset-x-10 z-20 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <span className="text-[10px] uppercase tracking-[0.28em] text-[#C5A46D]">
+                  Now Playing · Auto-advances when finished
+                </span>
+                <h3 className="font-jp font-black text-2xl sm:text-4xl text-[#FFF1DC] mt-1 drop-shadow-lg">
+                  {activeVideoDish.name}
+                </h3>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleAdd(playingIdx)}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#A52A32] hover:bg-[#be313a] border border-[#C5A46D] text-[#FFF1DC] text-xs font-bold uppercase tracking-[0.15em] shadow-xl transition-all"
+                >
+                  <ShoppingBag className="w-4 h-4" />
+                  <span>
+                    Order · {currency}
+                    {activeVideoDish.price.toFixed(2)}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => advanceToNextSignature(playingIdx)}
+                  className="px-4 py-2.5 rounded-full bg-black/60 hover:bg-black/85 border border-[#C5A46D]/45 text-[#FFF1DC] text-xs font-semibold uppercase tracking-wider backdrop-blur-md transition-all"
+                >
+                  Next →
+                </button>
+              </div>
+            </div>
+
+            {/* Video Playback Progress Bar */}
+            <div className="absolute bottom-0 inset-x-0 h-1 bg-white/15">
+              <div ref={videoBarRef} className="h-full bg-[#C5A46D] w-0 transition-[width] duration-150" />
+            </div>
+          </div>
+        )}
 
         {/* Horizontal Progress Indicator */}
         <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 px-4 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/15">

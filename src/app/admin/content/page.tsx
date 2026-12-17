@@ -19,6 +19,7 @@ import {
   X,
   Search,
   Check,
+  Film,
 } from 'lucide-react';
 import {
   SiteContent,
@@ -65,6 +66,7 @@ export default function AdminContentPage() {
   const [pickerMode, setPickerMode] = useState<'add' | number | null>(null);
   const [pickerSearch, setPickerSearch] = useState('');
   const [uploadingIdx, setUploadingIdx] = useState<number | null>(null);
+  const [uploadingVideoIdx, setUploadingVideoIdx] = useState<number | null>(null);
 
   const listField: 'signatureDishes' | 'horizontalDishes' =
     activeListTab === 'hero' ? 'signatureDishes' : 'horizontalDishes';
@@ -93,6 +95,7 @@ export default function AdminContentPage() {
     calories: prod.weight || 'Signature',
     pieces: prod.weight || '1 portion',
     image: prod.image,
+    videoUrl: prod.videoUrl || '',
   });
 
   const addProductFromMenu = (prod: Product) => {
@@ -541,6 +544,53 @@ export default function AdminContentPage() {
                   </label>
                 </div>
 
+                {/* Dish Video URL / Upload (Shows Play button in Signatures!) */}
+                <div className="pt-2 border-t border-white/5 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-gray-300 font-semibold flex items-center gap-1.5">
+                      <Film className="w-3.5 h-3.5 text-brand-gold" />
+                      Yemek Videosu (Signatures Play Butonu)
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <label className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-gold/15 hover:bg-brand-gold/25 border border-brand-gold/40 text-brand-gold text-[11px] font-bold">
+                        <Upload className="w-3 h-3" />
+                        <span>{uploadingVideoIdx === idx ? 'Yükleniyor…' : 'MP4 Yükle'}</span>
+                        <input
+                          type="file"
+                          accept="video/mp4,video/webm,video/quicktime"
+                          className="hidden"
+                          disabled={uploadingVideoIdx === idx}
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            setUploadingVideoIdx(idx);
+                            const url = await uploadFile(file);
+                            setUploadingVideoIdx(null);
+                            if (url) updateDish(idx, { videoUrl: url });
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                      {dish.videoUrl && (
+                        <button
+                          type="button"
+                          onClick={() => updateDish(idx, { videoUrl: '' })}
+                          className="px-2 py-1 rounded-lg bg-red-500/15 text-red-300 text-[11px]"
+                        >
+                          Sil
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <input
+                    type="text"
+                    value={dish.videoUrl || ''}
+                    onChange={(e) => updateDish(idx, { videoUrl: e.target.value })}
+                    placeholder="Video URL (https://...mp4 veya /videos/...mp4)"
+                    className="w-full px-3 py-1.5 rounded-xl bg-[#16161d] border border-white/10 text-white text-[11px] outline-none focus:border-brand-gold"
+                  />
+                </div>
+
                 {/* Colors & Taste Profile */}
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-white/5">
                   <div className="flex items-center gap-3">
@@ -855,6 +905,7 @@ export default function AdminContentPage() {
                                 onClick={() => {
                                   updateDish(pickerMode, {
                                     image: prod.image,
+                                    videoUrl: prod.videoUrl || '',
                                     name: prod.name,
                                     description: prod.description,
                                     price: prod.discountPrice ?? prod.price,

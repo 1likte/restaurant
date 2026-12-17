@@ -40,6 +40,7 @@ export async function POST(req: Request) {
       discountPrice: body.discountPrice ? parseFloat(body.discountPrice) : undefined,
       categoryId: body.categoryId || 'burgers',
       image: body.image || 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=900&auto=format&fit=crop',
+      videoUrl: body.videoUrl || '',
       tags: body.tags || [],
       allergens: body.allergens || [],
       isAvailable: body.isAvailable !== false,

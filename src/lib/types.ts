@@ -31,6 +31,7 @@ export interface Product {
   discountPrice?: number;
   categoryId: CategoryId;
   image: string;
+  videoUrl?: string;
   images?: string[];
   tags: ('bestseller' | 'vegan' | 'vegetarian' | 'spicy' | 'new' | 'chef-choice')[];
   allergens: string[];
@@ -160,6 +161,7 @@ export interface SignatureDishConfig {
   calories: string;
   pieces: string;
   image?: string;
+  videoUrl?: string;
 }
 
 export interface SiteSectionsConfig {

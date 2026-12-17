@@ -16,6 +16,8 @@ import {
   Layers,
   Euro,
   Image as ImageIcon,
+  Film,
+  Play,
 } from 'lucide-react';
 import { Product, Category, ProductExtra, ProductOptionGroup } from '@/lib/types';
 
@@ -31,7 +33,9 @@ export default function AdminProductsPage() {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isUploadingVideo, setIsUploadingVideo] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoInputRef = useRef<HTMLInputElement>(null);
 
   // Form State
   const [form, setForm] = useState({
@@ -45,6 +49,7 @@ export default function AdminProductsPage() {
     discountPrice: '',
     categoryId: 'burgers',
     image: '',
+    videoUrl: '',
     weight: '300g',
     isAvailable: true,
     isFeatured: false,
@@ -102,6 +107,7 @@ export default function AdminProductsPage() {
       discountPrice: '',
       categoryId: categories[0]?.id || 'burgers',
       image: '',
+      videoUrl: '',
       weight: '300g',
       isAvailable: true,
       isFeatured: false,
@@ -125,6 +131,7 @@ export default function AdminProductsPage() {
       discountPrice: prod.discountPrice ? prod.discountPrice.toString() : '',
       categoryId: prod.categoryId,
       image: prod.image,
+      videoUrl: prod.videoUrl || '',
       weight: prod.weight || '',
       isAvailable: prod.isAvailable,
       isFeatured: prod.isFeatured,
@@ -159,6 +166,34 @@ export default function AdminProductsPage() {
       alert('Upload-Fehler');
     } finally {
       setIsUploading(false);
+    }
+  };
+
+  // Direct video upload (MP4 / WebM)
+  const handleVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingVideo(true);
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await res.json();
+      if (res.ok && data.url) {
+        setForm((prev) => ({ ...prev, videoUrl: data.url }));
+      } else {
+        alert(data.error || 'Video-Upload fehlgeschlagen');
+      }
+    } catch {
+      alert('Video-Upload-Fehler');
+    } finally {
+      setIsUploadingVideo(false);
+      e.target.value = '';
     }
   };
 
@@ -335,11 +370,21 @@ export default function AdminProductsPage() {
               {filteredProducts.map((prod) => (
                 <tr key={prod.id} className="hover:bg-white/5 transition-colors">
                   <td className="py-3 px-4">
-                    <img
-                      src={prod.image}
-                      alt={prod.name}
-                      className="w-12 h-12 rounded-xl object-cover bg-black/40 border border-white/10"
-                    />
+                    <div className="relative w-12 h-12">
+                      <img
+                        src={prod.image}
+                        alt={prod.name}
+                        className="w-12 h-12 rounded-xl object-cover bg-black/40 border border-white/10"
+                      />
+                      {prod.videoUrl && (
+                        <span
+                          title="Hat Video"
+                          className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-brand-red text-white flex items-center justify-center border border-brand-gold shadow"
+                        >
+                          <Play className="w-2.5 h-2.5 fill-current" />
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="py-3 px-4">
                     <div className="font-bold text-white text-sm">{prod.name}</div>
@@ -570,6 +615,59 @@ export default function AdminProductsPage() {
                     />
                   )}
                 </div>
+              </div>
+
+              {/* Dish Video Upload / URL */}
+              <div className="space-y-2 p-4 bg-black/30 border border-brand-gold/25 rounded-2xl">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-white flex items-center gap-1.5">
+                    <Film className="w-4 h-4 text-brand-gold" />
+                    Yemek Videosu (MP4 / WebM — Full Menu &amp; Signatures Play Butonu)
+                  </span>
+                  <input
+                    type="file"
+                    ref={videoInputRef}
+                    onChange={handleVideoUpload}
+                    accept="video/mp4,video/webm,video/quicktime"
+                    className="hidden"
+                  />
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => videoInputRef.current?.click()}
+                      disabled={isUploadingVideo}
+                      className="px-3 py-1.5 bg-brand-gold/20 hover:bg-brand-gold/30 border border-brand-gold/50 text-brand-gold font-bold rounded-xl text-xs flex items-center gap-1.5"
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{isUploadingVideo ? 'Yükleniyor...' : 'Video Yükle'}</span>
+                    </button>
+                    {form.videoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setForm({ ...form, videoUrl: '' })}
+                        className="px-2.5 py-1.5 rounded-xl bg-red-500/15 text-red-300 hover:bg-red-500/25 text-xs"
+                      >
+                        Kaldır
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <input
+                  type="text"
+                  value={form.videoUrl}
+                  onChange={(e) => setForm({ ...form, videoUrl: e.target.value })}
+                  placeholder="https://...mp4 veya /videos/... veya yukarıdan MP4 yükleyin"
+                  className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white focus:outline-none focus:border-brand-gold"
+                />
+                {form.videoUrl && (
+                  <video
+                    src={form.videoUrl}
+                    muted
+                    playsInline
+                    controls
+                    className="w-full max-h-36 rounded-xl bg-black border border-white/10 object-cover"
+                  />
+                )}
               </div>
 
               {/* Tags & Badges */}

@@ -24,11 +24,15 @@ export async function GET(
       else if (ext === '.webp') contentType = 'image/webp';
       else if (ext === '.gif') contentType = 'image/gif';
       else if (ext === '.svg') contentType = 'image/svg+xml';
+      else if (ext === '.mp4' || ext === '.m4v') contentType = 'video/mp4';
+      else if (ext === '.webm') contentType = 'video/webm';
+      else if (ext === '.mov') contentType = 'video/quicktime';
 
       return new NextResponse(fileBuffer, {
         status: 200,
         headers: {
           'Content-Type': contentType,
+          'Accept-Ranges': 'bytes',
           'Cache-Control': 'public, max-age=31536000, immutable',
         },
       });
@@ -44,6 +48,7 @@ export async function GET(
           status: 200,
           headers: {
             'Content-Type': parsed.contentType || 'image/webp',
+            'Accept-Ranges': 'bytes',
             'Cache-Control': 'public, max-age=31536000, immutable',
           },
         });

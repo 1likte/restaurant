@@ -16,6 +16,7 @@ export interface SignatureDish {
   calories: string;
   pieces: string;
   image?: string;
+  videoUrl?: string;
 }
 
 export const SIGNATURE_DISHES: SignatureDish[] = [
