@@ -84,13 +84,13 @@ export default function Navbar({
           {!isAdmin && (
             <nav className="hidden lg:flex items-center gap-1 bg-[#171310]/60 backdrop-blur-md border border-[#C5A46D]/20 rounded-full px-2 py-1">
               {navLinks.map((item) => (
-                <a
+                <Link
                   key={item.href}
                   href={item.href}
                   className="px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wider text-[#FFF1DC]/80 hover:text-[#FFF1DC] hover:bg-[#C5A46D]/15 transition-all"
                 >
                   {item.label}
-                </a>
+                </Link>
               ))}
               <Link
                 href="/contact"
@@ -235,14 +235,14 @@ export default function Navbar({
 
             <nav className="space-y-1 text-base font-medium">
               {navLinks.map((item) => (
-                <a
+                <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
                   className="block py-2.5 px-4 rounded-2xl text-[#FFF1DC] hover:bg-[#C5A46D]/15 hover:text-[#C5A46D] transition-colors font-jp tracking-wider"
                 >
                   {item.label}
-                </a>
+                </Link>
               ))}
               <Link
                 href="/contact"

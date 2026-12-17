@@ -14,6 +14,10 @@ export default function KalkanLoader({
   const [gone, setGone] = useState(false);
 
   useEffect(() => {
+    if (window.location.hash && window.location.hash !== '#hero') {
+      setGone(true);
+      return;
+    }
     const dismiss = () => setGone(true);
     const timer = setTimeout(dismiss, 2250);
     window.addEventListener('wheel', dismiss, { once: true, passive: true });
