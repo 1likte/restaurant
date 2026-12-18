@@ -9,6 +9,81 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: Request) {
   try {
     const formData = await req.formData();
+
+    // 1. CHUNKED VIDEO UPLOAD HANDLER (bypasses Vercel 4.5 MB single-request limit)
+    const chunkBlob = formData.get('chunk') as File | null;
+    if (chunkBlob) {
+      const filename = String(formData.get('filename') || '').replace(/[^a-zA-Z0-9._-]/g, '_');
+      const contentType = String(formData.get('contentType') || 'video/mp4');
+      const chunkIndex = parseInt(String(formData.get('chunkIndex') || '0'), 10);
+      const totalChunks = parseInt(String(formData.get('totalChunks') || '1'), 10);
+      const totalSize = parseInt(String(formData.get('totalSize') || '0'), 10);
+      const chunkSize = parseInt(String(formData.get('chunkSize') || '0'), 10);
+
+      if (!filename || Number.isNaN(chunkIndex) || totalChunks < 1) {
+        return NextResponse.json({ error: 'Invalid chunk parameters' }, { status: 400 });
+      }
+
+      const chunkBuf = Buffer.from(await chunkBlob.arrayBuffer());
+
+      if (isCloudDbEnabled() || process.env.VERCEL) {
+        const ok = await redisSet(
+          `kalkan_vid_chunk:${filename}:${chunkIndex}`,
+          chunkBuf.toString('base64')
+        );
+        if (!ok) {
+          return NextResponse.json(
+            { error: 'Cloud chunk storage failed (Upstash Redis error)' },
+            { status: 500 }
+          );
+        }
+
+        if (chunkIndex === totalChunks - 1) {
+          const metaOk = await redisSet(
+            `kalkan_vid_meta:${filename}`,
+            JSON.stringify({ contentType, totalSize, chunkSize, totalChunks })
+          );
+          if (!metaOk) {
+            return NextResponse.json(
+              { error: 'Failed to finalize video metadata' },
+              { status: 500 }
+            );
+          }
+          return NextResponse.json({
+            url: `/uploads/${filename}`,
+            filename,
+            type: 'video',
+            done: true,
+          });
+        }
+
+        return NextResponse.json({ ok: true, chunkIndex, totalChunks });
+      }
+
+      // Local filesystem chunk append
+      const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
+      if (!fs.existsSync(uploadsDir)) {
+        fs.mkdirSync(uploadsDir, { recursive: true });
+      }
+      const targetPath = path.join(uploadsDir, filename);
+      if (chunkIndex === 0) {
+        fs.writeFileSync(targetPath, chunkBuf);
+      } else {
+        fs.appendFileSync(targetPath, chunkBuf);
+      }
+
+      if (chunkIndex === totalChunks - 1) {
+        return NextResponse.json({
+          url: `/uploads/${filename}`,
+          filename,
+          type: 'video',
+          done: true,
+        });
+      }
+      return NextResponse.json({ ok: true, chunkIndex, totalChunks });
+    }
+
+    // 2. STANDARD SINGLE-FILE UPLOAD (Images & Small Videos <= 1.5 MB)
     const file = formData.get('file') as File | null;
 
     if (!file) {
@@ -29,7 +104,6 @@ export async function POST(req: Request) {
       .replace(/[^a-zA-Z0-9_-]/g, '_')
       .slice(0, 48);
 
-    // Handle Video Upload (MP4 / WebM)
     if (isVideo) {
       const videoExt = ['.mp4', '.webm', '.mov', '.m4v'].includes(ext) ? ext : '.mp4';
       const contentType =
@@ -41,27 +115,22 @@ export async function POST(req: Request) {
       const filename = `${timestamp}-${baseName || 'dish'}${videoExt}`;
 
       if (isCloudDbEnabled() || process.env.VERCEL) {
-        // Guard against Upstash Redis / Vercel payload size limits (~3MB max for base64 in Redis)
-        if (inputBuffer.length > 3.2 * 1024 * 1024) {
+        const ok1 = await redisSet(
+          `kalkan_vid_chunk:${filename}:0`,
+          inputBuffer.toString('base64')
+        );
+        const ok2 = await redisSet(
+          `kalkan_vid_meta:${filename}`,
+          JSON.stringify({
+            contentType,
+            totalSize: inputBuffer.length,
+            chunkSize: inputBuffer.length,
+            totalChunks: 1,
+          })
+        );
+        if (!ok1 || !ok2) {
           return NextResponse.json(
-            {
-              error:
-                'Video is larger than 3 MB for direct cloud upload. Please compress the clip under 3 MB or paste a direct MP4 video URL instead.',
-            },
-            { status: 413 }
-          );
-        }
-        const payload = JSON.stringify({
-          contentType,
-          base64: inputBuffer.toString('base64'),
-        });
-        const ok = await redisSet(`kalkan_img:${filename}`, payload);
-        if (!ok) {
-          return NextResponse.json(
-            {
-              error:
-                'Cloud video storage failed (file may exceed Upstash limit). Try a shorter clip under 1 MB or paste an MP4 URL.',
-            },
+            { error: 'Cloud video storage failed (check Upstash Redis connection)' },
             { status: 500 }
           );
         }

@@ -29,17 +29,18 @@ import {
 } from '@/lib/types';
 import { SIGNATURE_DISHES } from '@/lib/kalkan-plates';
 import KalkanPlateVisual from '@/components/KalkanPlateVisual';
+import { uploadMediaFile } from '@/lib/upload-media';
 
-async function uploadFile(file: File): Promise<string | null> {
-  const fd = new FormData();
-  fd.append('file', file);
-  const res = await fetch('/api/upload', { method: 'POST', body: fd });
-  const data = await res.json();
-  if (!res.ok || !data.url) {
-    alert(data.error || 'Yükleme başarısız oldu');
+async function uploadFile(
+  file: File,
+  onProgress?: (percent: number) => void
+): Promise<string | null> {
+  const res = await uploadMediaFile(file, onProgress);
+  if (res.error || !res.url) {
+    alert(res.error || 'Yükleme başarısız oldu');
     return null;
   }
-  return data.url as string;
+  return res.url;
 }
 
 const DEFAULT_SECTIONS: Required<SiteSectionsConfig> = {
@@ -67,6 +68,7 @@ export default function AdminContentPage() {
   const [pickerSearch, setPickerSearch] = useState('');
   const [uploadingIdx, setUploadingIdx] = useState<number | null>(null);
   const [uploadingVideoIdx, setUploadingVideoIdx] = useState<number | null>(null);
+  const [videoUploadPct, setVideoUploadPct] = useState<number>(0);
 
   const listField: 'signatureDishes' | 'horizontalDishes' =
     activeListTab === 'hero' ? 'signatureDishes' : 'horizontalDishes';
@@ -554,7 +556,11 @@ export default function AdminContentPage() {
                     <div className="flex items-center gap-1.5">
                       <label className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-gold/15 hover:bg-brand-gold/25 border border-brand-gold/40 text-brand-gold text-[11px] font-bold">
                         <Upload className="w-3 h-3" />
-                        <span>{uploadingVideoIdx === idx ? 'Yükleniyor…' : 'MP4 Yükle'}</span>
+                        <span>
+                          {uploadingVideoIdx === idx
+                            ? `Yükleniyor %${videoUploadPct}…`
+                            : 'MP4 Yükle'}
+                        </span>
                         <input
                           type="file"
                           accept="video/mp4,video/webm,video/quicktime"
@@ -564,8 +570,10 @@ export default function AdminContentPage() {
                             const file = e.target.files?.[0];
                             if (!file) return;
                             setUploadingVideoIdx(idx);
-                            const url = await uploadFile(file);
+                            setVideoUploadPct(0);
+                            const url = await uploadFile(file, (pct) => setVideoUploadPct(pct));
                             setUploadingVideoIdx(null);
+                            setVideoUploadPct(0);
                             if (url) updateDish(idx, { videoUrl: url });
                             e.target.value = '';
                           }}

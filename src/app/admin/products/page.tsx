@@ -20,6 +20,7 @@ import {
   Play,
 } from 'lucide-react';
 import { Product, Category, ProductExtra, ProductOptionGroup } from '@/lib/types';
+import { uploadMediaFile } from '@/lib/upload-media';
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -34,6 +35,7 @@ export default function AdminProductsPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
+  const [videoUploadPct, setVideoUploadPct] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
 
@@ -169,30 +171,26 @@ export default function AdminProductsPage() {
     }
   };
 
-  // Direct video upload (MP4 / WebM)
+  // Direct chunked video upload (supports up to 30 MB MP4 / WebM on Vercel!)
   const handleVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     setIsUploadingVideo(true);
-    const formData = new FormData();
-    formData.append('file', file);
+    setVideoUploadPct(0);
 
     try {
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      });
-      const data = await res.json();
-      if (res.ok && data.url) {
-        setForm((prev) => ({ ...prev, videoUrl: data.url }));
+      const res = await uploadMediaFile(file, (pct) => setVideoUploadPct(pct));
+      if (res.url) {
+        setForm((prev) => ({ ...prev, videoUrl: res.url! }));
       } else {
-        alert(data.error || 'Video-Upload fehlgeschlagen');
+        alert(res.error || 'Video-Upload fehlgeschlagen');
       }
     } catch {
       alert('Video-Upload-Fehler');
     } finally {
       setIsUploadingVideo(false);
+      setVideoUploadPct(0);
       e.target.value = '';
     }
   };
@@ -639,7 +637,11 @@ export default function AdminProductsPage() {
                       className="px-3 py-1.5 bg-brand-gold/20 hover:bg-brand-gold/30 border border-brand-gold/50 text-brand-gold font-bold rounded-xl text-xs flex items-center gap-1.5"
                     >
                       <Upload className="w-3.5 h-3.5" />
-                      <span>{isUploadingVideo ? 'Yükleniyor...' : 'Video Yükle'}</span>
+                      <span>
+                        {isUploadingVideo
+                          ? `Yükleniyor %${videoUploadPct}...`
+                          : 'Video Yükle'}
+                      </span>
                     </button>
                     {form.videoUrl && (
                       <button
