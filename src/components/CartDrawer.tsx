@@ -93,11 +93,11 @@ export default function CartDrawer() {
                 <span className="text-gray-300 font-medium">
                   {freeDeliveryDiff === 0 ? (
                     <span className="text-green-400 font-semibold flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Free delivery unlocked!
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Kostenlose Lieferung freigeschaltet!
                     </span>
                   ) : (
                     <span>
-                      Add <strong className="text-brand-gold">€{freeDeliveryDiff.toFixed(2)}</strong> more for free delivery
+                      Noch <strong className="text-brand-gold">€{freeDeliveryDiff.toFixed(2)}</strong> für kostenlose Lieferung
                     </span>
                   )}
                 </span>
@@ -142,7 +142,7 @@ export default function CartDrawer() {
                         <button
                           onClick={() => removeFromCart(item.cartItemId)}
                           className="text-gray-400 hover:text-brand-red p-1 transition-colors"
-                          title="Remove"
+                          title="Entfernen"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -173,7 +173,7 @@ export default function CartDrawer() {
                           type="text"
                           value={item.notes || ''}
                           onChange={(e) => updateItemNote(item.cartItemId, e.target.value)}
-                          placeholder="Item note (no spice, no sauce, allergy...)"
+                          placeholder="Hinweis zum Gericht (ohne Schärfe, ohne Soße, Allergie...)"
                           maxLength={140}
                           className="w-full pl-7 pr-2.5 py-1.5 rounded-lg bg-black/40 border border-white/10 focus:border-[#C5A46D] text-[11px] text-[#FFF1DC] placeholder:text-gray-500 outline-none transition-colors"
                         />
@@ -212,14 +212,14 @@ export default function CartDrawer() {
               <div className="bg-[#16161e] border border-[#C5A46D]/25 rounded-2xl p-3.5 space-y-2">
                 <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#C5A46D]">
                   <MessageSquare className="w-3.5 h-3.5" />
-                  <span>General Order Note (Entire Order)</span>
+                  <span>Allgemeiner Bestellhinweis (Gesamte Bestellung)</span>
                 </label>
                 <textarea
                   rows={2}
                   value={orderNotes}
                   onChange={(e) => setOrderNotes(e.target.value)}
                   maxLength={300}
-                  placeholder="Notes for your entire order (e.g. extra soy sauce, chopsticks, doorbell...)"
+                  placeholder="Hinweise für die gesamte Bestellung (z. B. extra Sojasoße, Stäbchen, Klingel...)"
                   className="w-full px-3 py-2 rounded-xl bg-black/45 border border-white/10 focus:border-[#C5A46D] text-xs text-white placeholder:text-gray-500 outline-none resize-none"
                 />
               </div>
@@ -255,7 +255,7 @@ export default function CartDrawer() {
               {coupon && (
                 <div className="flex items-center justify-between bg-brand-gold/10 border border-brand-gold/30 rounded-xl px-3 py-1.5 text-xs">
                   <span className="text-brand-gold font-medium">
-                    Coupon: <strong>{coupon.code}</strong> (
+                    Gutschein: <strong>{coupon.code}</strong> (
                     {coupon.type === 'percent' ? `-${coupon.value}%` : `-€${coupon.value}`}
                     )
                   </span>
@@ -263,7 +263,7 @@ export default function CartDrawer() {
                     onClick={removeCoupon}
                     className="text-gray-400 hover:text-brand-red text-xs underline"
                   >
-                    Remove
+                    Entfernen
                   </button>
                 </div>
               )}
@@ -328,7 +328,7 @@ export default function CartDrawer() {
                   disabled
                   className="w-full py-3.5 bg-white/5 text-gray-500 font-bold text-sm rounded-xl cursor-not-allowed"
                 >
-                  Minimum order not reached
+                  Mindestbestellwert nicht erreicht
                 </button>
               )}
             </div>

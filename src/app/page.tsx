@@ -152,7 +152,14 @@ export default function HomePage() {
     finale: siteContent?.sections?.finale ?? true,
   };
   const brandName = siteContent?.brandName || settings?.restaurantName || 'KALKAN RESTAURANT';
-  const brandSubtitle = siteContent?.brandSubtitle || settings?.slogan || 'The Art of Japanese Cuisine';
+  const brandSubtitle =
+    siteContent?.brandSubtitle && siteContent.brandSubtitle !== 'The Art of Japanese Cuisine'
+      ? siteContent.brandSubtitle
+      : 'Die Kunst der japanischen Küche';
+  const fullMenuTitle =
+    siteContent?.fullMenuTitle && siteContent.fullMenuTitle !== 'Full Menu'
+      ? siteContent.fullMenuTitle
+      : 'Speisekarte';
   const signatureDishes =
     siteContent?.signatureDishes && siteContent.signatureDishes.length >= 2
       ? siteContent.signatureDishes
@@ -182,7 +189,7 @@ export default function HomePage() {
       {/* 2. Interactive Orbital Hero Conveyor + Soy-Sauce Wipe */}
       <KalkanHeroConveyor
         dishes={signatureDishes}
-        tagline={siteContent?.brandTagline || 'Every Bite. A Different World.'}
+        tagline={siteContent?.brandTagline || 'Jeder Bissen. Eine eigene Welt.'}
         currency={currency}
         onViewMenu={scrollToFullMenu}
         onBookTable={() => {
@@ -205,7 +212,7 @@ export default function HomePage() {
       {/* 4. Scroll-Driven + Clickable Precision Sushi Assembly */}
       {sec.assembly && (
         <KalkanSushiAssembly
-          title={siteContent?.assemblyTitle || 'PRECISION IN EVERY LAYER'}
+          title={siteContent?.assemblyTitle || 'PRÄZISION IN JEDER SCHICHT'}
         />
       )}
 
@@ -223,10 +230,10 @@ export default function HomePage() {
         <div className="max-w-[1640px] mx-auto">
           <div className="text-center mb-10">
             <span className="text-[11px] uppercase tracking-[0.35em] text-[#C5A46D]">
-              Freshly Prepared · Online Ordering
+              Frisch zubereitet · Online-Bestellung
             </span>
             <h2 className="font-jp font-black text-[clamp(2rem,5vw,3.6rem)] text-[#FFF1DC] mt-1">
-              {siteContent?.fullMenuTitle || 'Full Menu'}
+              {fullMenuTitle}
             </h2>
           </div>
 
@@ -238,7 +245,7 @@ export default function HomePage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search sushi, burgers, sashimi, drinks..."
+                placeholder="Sushi, Burger, Sashimi, Getränke suchen..."
                 className="w-full pl-11 pr-4 py-2.5 rounded-full bg-[#1b1613] border border-[#C5A46D]/30 focus:border-[#C5A46D] text-sm text-[#FFF1DC] placeholder:text-[#FFF1DC]/40 outline-none"
               />
             </div>
@@ -246,9 +253,9 @@ export default function HomePage() {
             <div className="flex flex-wrap items-center gap-2">
               {[
                 { id: 'bestseller', label: 'Bestseller', icon: Flame },
-                { id: 'chef-choice', label: 'Chef Choice', icon: Star },
+                { id: 'chef-choice', label: 'Chef-Empfehlung', icon: Star },
                 { id: 'vegan', label: 'Veggie', icon: Leaf },
-                { id: 'spicy', label: 'Spicy', icon: Sparkles },
+                { id: 'spicy', label: 'Scharf', icon: Sparkles },
               ].map((f) => {
                 const Icon = f.icon;
                 const active = dietaryFilter === f.id;
@@ -272,12 +279,12 @@ export default function HomePage() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                aria-label="Sort menu"
+                aria-label="Speisekarte sortieren"
                 className="px-3.5 py-1.5 rounded-full bg-[#1b1613] border border-[#C5A46D]/30 text-xs text-[#FFF1DC] outline-none cursor-pointer"
               >
-                <option value="popular">Popular</option>
-                <option value="price-asc">Price: Low → High</option>
-                <option value="price-desc">Price: High → Low</option>
+                <option value="popular">Beliebt</option>
+                <option value="price-asc">Preis: Aufsteigend</option>
+                <option value="price-desc">Preis: Absteigend</option>
               </select>
             </div>
           </div>
@@ -293,7 +300,7 @@ export default function HomePage() {
                   : 'bg-transparent text-[#FFF1DC]/80 border-[#C5A46D]/35 hover:border-[#C5A46D]'
               }`}
             >
-              All ({products.filter((p) => p.isAvailable).length})
+              Alle ({products.filter((p) => p.isAvailable).length})
             </button>
             {categories.map((cat) => (
               <button
@@ -314,7 +321,7 @@ export default function HomePage() {
           {/* Product Grid */}
           {filteredProducts.length === 0 ? (
             <div className="text-center py-16 text-[#FFF1DC]/60">
-              No dishes match your filter. Try clearing the search or category.
+              Keine Gerichte entsprechen Ihrem Filter. Bitte Suche oder Kategorie zurücksetzen.
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
@@ -354,7 +361,7 @@ export default function HomePage() {
                       <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
                         <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-[#C5A46D]/60 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FFF1DC] shadow-xl">
                           <Maximize2 className="w-3 h-3 text-[#C5A46D]" />
-                          <span>View</span>
+                          <span>Ansehen</span>
                         </span>
                       </div>
 
@@ -363,12 +370,12 @@ export default function HomePage() {
                         <div className="absolute bottom-2 left-2 flex flex-wrap gap-1">
                           {product.tags.includes('bestseller') && (
                             <span className="px-1.5 py-0.5 rounded-full bg-[#C5A46D]/90 text-[#171310] text-[8px] font-extrabold uppercase tracking-wider">
-                              Best
+                              Top
                             </span>
                           )}
                           {product.tags.includes('spicy') && (
                             <span className="px-1.5 py-0.5 rounded-full bg-[#A52A32]/90 text-[#FFF1DC] text-[8px] font-bold uppercase tracking-wider">
-                              Spicy
+                              Scharf
                             </span>
                           )}
                           {(product.tags.includes('vegan') || product.tags.includes('vegetarian')) && (
@@ -387,8 +394,8 @@ export default function HomePage() {
                             setVideoIsLandscape(false);
                             setVideoPreviewProduct(product);
                           }}
-                          aria-label={`Play ${product.nameEn || product.name} video`}
-                          title="Watch Dish Video"
+                          aria-label={`${product.name} Video abspielen`}
+                          title="Gericht-Video ansehen"
                           className="absolute bottom-2 right-2 z-20 w-8 h-8 rounded-full bg-[#A52A32]/90 hover:bg-[#be313a] border border-[#C5A46D] text-[#FFF1DC] flex items-center justify-center shadow-[0_6px_18px_rgba(0,0,0,0.65)] transition-transform hover:scale-110 active:scale-95"
                         >
                           <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
@@ -398,10 +405,10 @@ export default function HomePage() {
 
                     <div className="p-3.5 flex-1 flex flex-col">
                       <h3 className="font-jp font-bold text-sm text-[#FFF1DC] group-hover:text-[#C5A46D] transition-colors leading-snug line-clamp-1">
-                        {product.nameEn || product.name}
+                        {product.name}
                       </h3>
                       <p className="text-[11px] text-[#FFF1DC]/60 mt-1 line-clamp-2 flex-1 leading-relaxed">
-                        {product.descriptionEn || product.description}
+                        {product.description}
                       </p>
 
                       <div className="mt-3 pt-2.5 border-t border-[#C5A46D]/15 flex items-center justify-between gap-1.5">
@@ -432,7 +439,7 @@ export default function HomePage() {
                           ) : (
                             <>
                               <ShoppingBag className="w-3 h-3" />
-                              <span>Add</span>
+                              <span>+ Korb</span>
                             </>
                           )}
                         </button>
@@ -450,7 +457,7 @@ export default function HomePage() {
       {/* 7. Interactive Build-Your-Own Sushi Roll Studio */}
       {sec.rollBuilder && (
         <KalkanRollBuilder
-          title={siteContent?.rollBuilderTitle || 'Build Your Own Sushi Roll'}
+          title={siteContent?.rollBuilderTitle || 'Stelle deine eigene Sushi-Rolle zusammen'}
           currency={currency}
         />
       )}
@@ -462,7 +469,7 @@ export default function HomePage() {
           brandName={brandName}
           finaleTitle={
             siteContent?.finaleTitle ||
-            'SIX SIGNATURES. ONE EXTRAORDINARY EXPERIENCE.'
+            'SECHS SIGNATUREN. EIN AUSSERGEWÖHNLICHES ERLEBNIS.'
           }
           footerNote={siteContent?.footerText}
           settings={settings}
@@ -482,7 +489,7 @@ export default function HomePage() {
         >
           <ShoppingBag className="w-4 h-4" />
           <span>
-            Order ({totalItemsCount}) · {currency}
+            Bestellen ({totalItemsCount}) · {currency}
             {subtotal.toFixed(2)}
           </span>
         </button>
@@ -513,7 +520,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setVideoPreviewProduct(null)}
-              aria-label="Close dish video"
+              aria-label="Gericht-Video schließen"
               className="absolute top-3 right-3 md:top-4 md:right-4 z-30 w-9 h-9 md:w-10 md:h-10 rounded-full bg-black/70 hover:bg-[#A52A32] border border-[#C5A46D]/50 text-[#FFF1DC] flex items-center justify-center backdrop-blur-md transition-all"
             >
               <X className="w-4 h-4 md:w-5 md:h-5" />
@@ -558,7 +565,7 @@ export default function HomePage() {
                   <div className="hidden md:flex items-center gap-2 mb-3">
                     <span className="px-2.5 py-1 rounded-full bg-[#C5A46D]/15 border border-[#C5A46D]/35 text-[10px] uppercase tracking-[0.2em] text-[#C5A46D] font-semibold">
                       {categories.find((c) => c.id === videoPreviewProduct.categoryId)?.name ||
-                        'Kalkan Signature'}
+                        'Kalkan Signatur'}
                     </span>
                     <span className="font-jp font-bold text-sm text-[#C5A46D]">
                       {currency}
@@ -573,7 +580,7 @@ export default function HomePage() {
                       : 'text-base md:text-2xl lg:text-3xl leading-tight'
                   }`}
                 >
-                  {videoPreviewProduct.nameEn || videoPreviewProduct.name}
+                  {videoPreviewProduct.name}
                 </h3>
                 <p
                   className={`text-[#FFF1DC]/70 ${
@@ -582,7 +589,7 @@ export default function HomePage() {
                       : 'text-[11px] md:text-sm mt-1 md:mt-3 line-clamp-1 md:line-clamp-none leading-relaxed'
                   }`}
                 >
-                  {videoPreviewProduct.descriptionEn || videoPreviewProduct.description}
+                  {videoPreviewProduct.description}
                 </p>
 
                 {!videoIsLandscape && videoPreviewProduct.tags && videoPreviewProduct.tags.length > 0 && (
@@ -618,7 +625,7 @@ export default function HomePage() {
                 >
                   <ShoppingBag className="w-3.5 h-3.5" />
                   <span>
-                    Order · {currency}
+                    Bestellen · {currency}
                     {(videoPreviewProduct.discountPrice ?? videoPreviewProduct.price).toFixed(2)}
                   </span>
                 </button>
@@ -660,7 +667,7 @@ export default function HomePage() {
                 autoFocus
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search Kalkan Restaurant menu..."
+                placeholder="Speisekarte durchsuchen..."
                 className="flex-1 bg-transparent text-[#FFF1DC] outline-none text-sm"
               />
               <button
@@ -683,8 +690,8 @@ export default function HomePage() {
                   className="w-full py-2.5 px-2 flex items-center justify-between text-left hover:bg-white/5 rounded-lg transition-colors"
                 >
                   <div>
-                    <div className="font-jp font-semibold text-sm text-[#FFF1DC]">{p.nameEn || p.name}</div>
-                    <div className="text-xs text-[#FFF1DC]/55 line-clamp-1">{p.descriptionEn || p.description}</div>
+                    <div className="font-jp font-semibold text-sm text-[#FFF1DC]">{p.name}</div>
+                    <div className="text-xs text-[#FFF1DC]/55 line-clamp-1">{p.description}</div>
                   </div>
                   <span className="text-xs font-bold text-[#C5A46D] ml-3 shrink-0">
                     {currency}
@@ -712,7 +719,7 @@ export default function HomePage() {
                 <span className="text-[10px] uppercase tracking-[0.25em] text-[#C5A46D]">
                   Kalkan Restaurant
                 </span>
-                <h3 className="font-jp font-black text-xl text-[#FFF1DC]">Reserve a Table</h3>
+                <h3 className="font-jp font-black text-xl text-[#FFF1DC]">Tisch reservieren</h3>
               </div>
               <button
                 type="button"
@@ -729,18 +736,18 @@ export default function HomePage() {
                   <Check className="w-6 h-6" />
                 </div>
                 <h4 className="font-jp font-bold text-lg text-[#FFF1DC]">
-                  Your table request is confirmed!
+                  Ihre Tischreservierung wurde bestätigt!
                 </h4>
                 <p className="text-xs text-[#FFF1DC]/70">
-                  We look forward to welcoming {reserveForm.guests} guests on{' '}
-                  {reserveForm.date || 'your chosen date'} at {reserveForm.time}.
+                  Wir freuen uns darauf, {reserveForm.guests} Gäste am{' '}
+                  {reserveForm.date || 'gewünschten Datum'} um {reserveForm.time} Uhr begrüßen zu dürfen.
                 </p>
                 <button
                   type="button"
                   onClick={() => setReserveOpen(false)}
                   className="mt-2 px-6 py-2.5 rounded-full bg-[#C5A46D] text-[#171310] font-bold text-xs uppercase tracking-wider"
                 >
-                  Done
+                  Fertig
                 </button>
               </div>
             ) : (
@@ -748,7 +755,7 @@ export default function HomePage() {
                 <input
                   required
                   type="text"
-                  placeholder="Your Name"
+                  placeholder="Ihr Name"
                   value={reserveForm.name}
                   onChange={(e) => setReserveForm({ ...reserveForm, name: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#120e0c] border border-white/15 text-sm text-[#FFF1DC] outline-none focus:border-[#C5A46D]"
@@ -756,7 +763,7 @@ export default function HomePage() {
                 <input
                   required
                   type="tel"
-                  placeholder="Phone Number"
+                  placeholder="Telefonnummer"
                   value={reserveForm.phone}
                   onChange={(e) => setReserveForm({ ...reserveForm, phone: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#120e0c] border border-white/15 text-sm text-[#FFF1DC] outline-none focus:border-[#C5A46D]"
@@ -764,7 +771,7 @@ export default function HomePage() {
                 <div className="grid grid-cols-3 gap-2">
                   <label className="flex flex-col gap-1 text-[10px] uppercase tracking-wider text-[#C5A46D]">
                     <span className="flex items-center gap-1">
-                      <Users className="w-3 h-3" /> Guests
+                      <Users className="w-3 h-3" /> Gäste
                     </span>
                     <select
                       value={reserveForm.guests}
@@ -780,7 +787,7 @@ export default function HomePage() {
                   </label>
                   <label className="flex flex-col gap-1 text-[10px] uppercase tracking-wider text-[#C5A46D]">
                     <span className="flex items-center gap-1">
-                      <Calendar className="w-3 h-3" /> Date
+                      <Calendar className="w-3 h-3" /> Datum
                     </span>
                     <input
                       required
@@ -792,7 +799,7 @@ export default function HomePage() {
                   </label>
                   <label className="flex flex-col gap-1 text-[10px] uppercase tracking-wider text-[#C5A46D]">
                     <span className="flex items-center gap-1">
-                      <Clock className="w-3 h-3" /> Time
+                      <Clock className="w-3 h-3" /> Uhrzeit
                     </span>
                     <input
                       required
@@ -805,7 +812,7 @@ export default function HomePage() {
                 </div>
                 <textarea
                   rows={2}
-                  placeholder="Special occasion or dietary note (optional)"
+                  placeholder="Besonderer Anlass oder Allergiehinweis (optional)"
                   value={reserveForm.note}
                   onChange={(e) => setReserveForm({ ...reserveForm, note: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#120e0c] border border-white/15 text-sm text-[#FFF1DC] outline-none focus:border-[#C5A46D]"
@@ -814,7 +821,7 @@ export default function HomePage() {
                   type="submit"
                   className="w-full py-3 rounded-full bg-[#A52A32] hover:bg-[#be313a] border border-[#C5A46D]/60 text-[#FFF1DC] font-bold text-xs uppercase tracking-[0.16em] transition-all"
                 >
-                  Confirm Reservation
+                  Reservierung bestätigen
                 </button>
               </form>
             )}

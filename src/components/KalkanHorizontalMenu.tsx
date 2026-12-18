@@ -306,7 +306,7 @@ export default function KalkanHorizontalMenu({
               >
                 <div className="max-w-[540px]">
                   <div className="flex items-center justify-center md:justify-start gap-3 text-[10px] sm:text-xs tracking-[0.26em] sm:tracking-[0.3em] uppercase opacity-75">
-                    <span>{String(i + 1).padStart(2, '0')} / SIGNATURE</span>
+                    <span>{String(i + 1).padStart(2, '0')} / SIGNATUR</span>
                     <span className="font-jp">{dish.jp}</span>
                   </div>
 
@@ -336,13 +336,13 @@ export default function KalkanHorizontalMenu({
                       {isAdded ? (
                         <>
                           <Check className="w-4 h-4" />
-                          <span>Added to Order</span>
+                          <span>Im Warenkorb</span>
                         </>
                       ) : (
                         <>
                           <ShoppingBag className="w-4 h-4" />
                           <span>
-                            Add to Order — {currency}
+                            In den Warenkorb — {currency}
                             {dish.price.toFixed(2)}
                           </span>
                         </>
@@ -355,11 +355,11 @@ export default function KalkanHorizontalMenu({
                         type="button"
                         onClick={() => openVideoAt(i)}
                         style={{ borderColor: c3, color: c3 }}
-                        aria-label={`Watch ${dish.name} video`}
+                        aria-label={`${dish.name} Video ansehen`}
                         className="inline-flex items-center gap-1.5 px-4 py-3 rounded-full border bg-black/40 hover:bg-[#A52A32] hover:border-[#C5A46D] hover:text-[#FFF1DC] text-xs font-bold uppercase tracking-[0.14em] backdrop-blur-md transition-all hover:scale-105 active:scale-95 shadow-lg"
                       >
                         <Play className="w-3.5 h-3.5 fill-current" />
-                        <span>Play</span>
+                        <span>Abspielen</span>
                       </button>
                     )}
 
@@ -375,7 +375,7 @@ export default function KalkanHorizontalMenu({
                     className="w-full h-full transition-transform duration-700 hover:scale-105 hover:rotate-6 cursor-pointer"
                     style={{ filter: 'drop-shadow(0 30px 32px rgba(0,0,0,0.65))' }}
                     onClick={() => (dish.videoUrl ? openVideoAt(i) : handleAdd(i))}
-                    title={dish.videoUrl ? 'Click to watch vertical dish video' : 'Click to add to order'}
+                    title={dish.videoUrl ? 'Klicken für vertikales Gericht-Video' : 'Klicken zum Bestellen'}
                   >
                     <KalkanPlateVisual dish={dish} uid={`hmenu${i}`} />
                   </div>
@@ -387,7 +387,7 @@ export default function KalkanHorizontalMenu({
                         e.stopPropagation();
                         openVideoAt(i);
                       }}
-                      aria-label={`Play ${dish.name} video`}
+                      aria-label={`${dish.name} Video abspielen`}
                       className="absolute bottom-3 right-3 z-20 w-11 h-11 rounded-full bg-[#A52A32]/90 hover:bg-[#be313a] border border-[#C5A46D] text-[#FFF1DC] flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.65)] transition-transform hover:scale-110 active:scale-95"
                     >
                       <Play className="w-4 h-4 fill-current ml-0.5" />
@@ -428,7 +428,7 @@ export default function KalkanHorizontalMenu({
                 )}
                 {videoError && (
                   <p className="relative z-10 text-xs text-[#FFF1DC] bg-black/75 px-4 py-2 rounded-full border border-[#A52A32]">
-                    Video could not be loaded.
+                    Video konnte nicht geladen werden.
                   </p>
                 )}
               </div>
@@ -473,7 +473,7 @@ export default function KalkanHorizontalMenu({
                     <button
                       type="button"
                       onClick={() => setMuted((m) => !m)}
-                      aria-label={muted ? 'Unmute video' : 'Mute video'}
+                      aria-label={muted ? 'Ton einschalten' : 'Ton stummschalten'}
                       className="w-9 h-9 rounded-full bg-black/60 hover:bg-black/85 border border-[#C5A46D]/45 text-[#FFF1DC] flex items-center justify-center backdrop-blur-md transition-all"
                     >
                       {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
@@ -481,7 +481,7 @@ export default function KalkanHorizontalMenu({
                     <button
                       type="button"
                       onClick={() => setPlayingIdx(null)}
-                      aria-label="Close video window"
+                      aria-label="Videofenster schließen"
                       className="w-9 h-9 rounded-full bg-black/60 hover:bg-[#A52A32] border border-[#C5A46D]/45 text-[#FFF1DC] flex items-center justify-center backdrop-blur-md transition-all"
                     >
                       <X className="w-4 h-4" />
@@ -495,7 +495,7 @@ export default function KalkanHorizontalMenu({
                   className="absolute top-16 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-opacity"
                 >
                   <span className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-black/65 border border-[#C5A46D]/50 text-[10px] uppercase tracking-[0.22em] text-[#FFF1DC] backdrop-blur-md whitespace-nowrap shadow-lg">
-                    <span>Swipe / Scroll to Watch</span>
+                    <span>Wischen / Scrollen zum Ansehen</span>
                     <ChevronDown className="w-3.5 h-3.5 text-[#C5A46D] animate-bounce" />
                   </span>
                 </div>
@@ -519,7 +519,7 @@ export default function KalkanHorizontalMenu({
                     >
                       <ShoppingBag className="w-3.5 h-3.5" />
                       <span>
-                        Order · {currency}
+                        Bestellen · {currency}
                         {activeVideoDish.price.toFixed(2)}
                       </span>
                     </button>
@@ -528,7 +528,7 @@ export default function KalkanHorizontalMenu({
                       onClick={() => advanceToNextSignature(playingIdx)}
                       className="px-3.5 py-2.5 rounded-full bg-black/65 hover:bg-black/90 border border-[#C5A46D]/45 text-[#FFF1DC] text-[11px] font-semibold uppercase tracking-wider backdrop-blur-md transition-all"
                     >
-                      Next →
+                      Weiter →
                     </button>
                   </div>
                 </div>
@@ -548,7 +548,7 @@ export default function KalkanHorizontalMenu({
         {/* Horizontal Progress Indicator */}
         <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 px-4 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/15">
           <span className="text-[10px] uppercase tracking-[0.25em] text-[#FFF1DC]/70">
-            Signatures
+            Signaturen
           </span>
           <div className="w-28 h-1 rounded-full bg-white/15 overflow-hidden">
             <div ref={progressRef} className="h-full bg-[#C5A46D] rounded-full w-0" />

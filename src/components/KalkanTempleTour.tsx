@@ -26,7 +26,7 @@ export default function KalkanTempleTour({
   const ctaRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
 
-  const [captionText, setCaptionText] = useState('Beyond the garden…');
+  const [captionText, setCaptionText] = useState('Hinter dem Garten…');
   const [autoPlaying, setAutoPlaying] = useState(false);
   const autoPlayingRef = useRef(false);
 
@@ -111,11 +111,11 @@ export default function KalkanTempleTour({
       }
 
       const CAPS: [number, string][] = [
-        [0, 'Beyond the garden…'],
-        [0.24, 'Through the autumn courtyard'],
-        [0.52, 'Stepping inside'],
-        [0.74, `Welcome to ${brandName}`],
-        [0.89, 'Your table is ready'],
+        [0, 'Hinter dem Garten…'],
+        [0.24, 'Durch den Herbsthof'],
+        [0.52, 'Eintreten in eine andere Welt'],
+        [0.74, `Willkommen im ${brandName}`],
+        [0.89, 'Ihr Tisch ist bereit'],
       ];
       let nextCap = CAPS[0][1];
       for (const [threshold, text] of CAPS) {
@@ -236,7 +236,7 @@ export default function KalkanTempleTour({
           className="absolute top-24 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1.5 pointer-events-none transition-opacity"
         >
           <span className="px-4 py-1.5 rounded-full bg-black/50 backdrop-blur-md border border-[#C5A46D]/40 text-[11px] uppercase tracking-[0.26em] text-[#C5A46D]">
-            Scroll to Enter
+            Scrollen zum Eintreten
           </span>
         </div>
 
@@ -258,7 +258,7 @@ export default function KalkanTempleTour({
             className="flex items-center gap-2 px-6 py-3 rounded-full bg-[#A52A32] hover:bg-[#c0323b] border border-[#C5A46D] text-[#FFF1DC] text-xs font-bold uppercase tracking-[0.16em] shadow-[0_10px_30px_rgba(0,0,0,0.7)] transition-all hover:scale-105 active:scale-95"
           >
             <ShoppingBag className="w-4 h-4" />
-            <span>Order Now</span>
+            <span>Jetzt bestellen</span>
           </button>
           <button
             type="button"
@@ -266,7 +266,7 @@ export default function KalkanTempleTour({
             className="flex items-center gap-2 px-6 py-3 rounded-full bg-[#171310]/85 hover:bg-[#171310] border border-[#C5A46D]/70 text-[#FFF1DC] text-xs font-bold uppercase tracking-[0.16em] backdrop-blur-md transition-all hover:scale-105 active:scale-95"
           >
             <UtensilsCrossed className="w-4 h-4 text-[#C5A46D]" />
-            <span>Explore Full Menu</span>
+            <span>Speisekarte entdecken</span>
           </button>
         </div>
 
@@ -278,18 +278,18 @@ export default function KalkanTempleTour({
           <button
             type="button"
             onClick={toggleAutoPlay}
-            aria-label={autoPlaying ? 'Pause video' : 'Play video automatically'}
+            aria-label={autoPlaying ? 'Video pausieren' : 'Video automatisch abspielen'}
             className="pointer-events-auto flex items-center gap-1 px-3 py-1.5 rounded-full bg-black/55 hover:bg-black/85 border border-[#C5A46D]/35 text-[11px] text-[#FFF1DC]/90 hover:text-[#C5A46D] backdrop-blur-md transition-all"
           >
             {autoPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-            <span className="hidden sm:inline">{autoPlaying ? 'Pause' : 'Play'}</span>
+            <span className="hidden sm:inline">{autoPlaying ? 'Pause' : 'Abspielen'}</span>
           </button>
           <button
             type="button"
             onClick={skipTour}
             className="pointer-events-auto flex items-center gap-1 px-3 py-1.5 rounded-full bg-black/55 hover:bg-black/85 border border-[#C5A46D]/35 text-[11px] text-[#FFF1DC]/85 hover:text-[#C5A46D] backdrop-blur-md transition-all"
           >
-            <span>Skip</span>
+            <span>Überspringen</span>
             <ChevronDown className="w-3.5 h-3.5" />
           </button>
         </div>

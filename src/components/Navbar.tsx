@@ -37,7 +37,10 @@ export default function Navbar({
 
   const isAdmin = pathname.startsWith('/admin');
   const brandName = content?.brandName || settings?.restaurantName || 'KALKAN RESTAURANT';
-  const brandSubtitle = content?.brandSubtitle || settings?.slogan || 'The Art of Japanese Cuisine';
+  const brandSubtitle =
+    content?.brandSubtitle && content.brandSubtitle !== 'The Art of Japanese Cuisine'
+      ? content.brandSubtitle
+      : 'Die Kunst der japanischen Küche';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -46,12 +49,12 @@ export default function Navbar({
   }, []);
 
   const navLinks = [
-    { label: 'Conveyor', href: '/#hero' },
-    { label: 'Journey', href: '/#tour' },
-    { label: 'Craft', href: '/#asm' },
-    { label: 'Signatures', href: '/#menu' },
-    { label: 'Full Menu', href: '/#full' },
-    { label: 'Build Roll', href: '/#build' },
+    { label: 'Laufband', href: '/#hero' },
+    { label: 'Reise', href: '/#tour' },
+    { label: 'Handwerk', href: '/#asm' },
+    { label: 'Signaturen', href: '/#menu' },
+    { label: 'Speisekarte', href: '/#full' },
+    { label: 'Eigene Rolle', href: '/#build' },
   ];
 
   return (
@@ -100,7 +103,7 @@ export default function Navbar({
                     : 'text-[#FFF1DC]/80 hover:text-[#FFF1DC] hover:bg-[#C5A46D]/15'
                 }`}
               >
-                Contact
+                Kontakt
               </Link>
             </nav>
           )}
@@ -111,7 +114,7 @@ export default function Navbar({
               <button
                 type="button"
                 onClick={onSearchClick}
-                aria-label="Search menu"
+                aria-label="Speisekarte durchsuchen"
                 className="w-9 h-9 sm:w-auto sm:h-auto sm:p-2 rounded-full border border-[#C5A46D]/25 bg-[#171310]/60 text-[#FFF1DC]/80 hover:text-[#C5A46D] hover:border-[#C5A46D]/60 flex items-center justify-center transition-all shrink-0"
               >
                 <Search className="w-4 h-4" />
@@ -125,7 +128,7 @@ export default function Navbar({
                 className="hidden md:flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#C5A46D]/40 bg-[#171310]/60 hover:bg-[#C5A46D]/15 text-[#FFF1DC] text-xs font-semibold tracking-wider transition-all shrink-0"
               >
                 <Sparkles className="w-3.5 h-3.5 text-[#C5A46D]" />
-                <span>Reserve</span>
+                <span>Reservieren</span>
               </button>
             )}
 
@@ -135,11 +138,11 @@ export default function Navbar({
               id="cart-button"
               onClick={() => setIsCartOpen(true)}
               className="relative flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 h-9 sm:h-auto sm:py-2 rounded-full bg-[#A52A32] hover:bg-[#be313a] border border-[#C5A46D]/60 text-[#FFF1DC] text-xs font-semibold tracking-wider shadow-[0_6px_24px_rgba(165,42,50,0.45)] transition-all active:scale-95 shrink-0"
-              aria-label="Open order cart"
+              aria-label="Warenkorb öffnen"
             >
               <ShoppingBag className="w-4 h-4 text-[#FFF1DC]" />
               <span className="hidden sm:inline">
-                {totalItemsCount > 0 ? `€${subtotal.toFixed(2)}` : 'Order'}
+                {totalItemsCount > 0 ? `€${subtotal.toFixed(2)}` : 'Bestellen'}
               </span>
               {totalItemsCount > 0 && (
                 <motion.span
@@ -159,7 +162,7 @@ export default function Navbar({
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="lg:hidden w-9 h-9 rounded-full bg-[#171310]/85 border border-[#C5A46D]/45 text-[#FFF1DC] flex items-center justify-center shrink-0"
-              aria-label="Toggle menu"
+              aria-label="Menü umschalten"
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <MenuIcon className="w-4 h-4" />}
             </button>
@@ -174,7 +177,7 @@ export default function Navbar({
             {/* Top Social Media Icons Bar */}
             <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#C5A46D]/20">
               <span className="text-[10px] uppercase tracking-[0.25em] text-[#C5A46D]">
-                Follow Us
+                Folge uns
               </span>
               <div className="flex items-center gap-2.5">
                 <a
@@ -220,7 +223,7 @@ export default function Navbar({
                 className="w-full py-3.5 px-5 rounded-2xl bg-[#A52A32] hover:bg-[#be313a] border border-[#C5A46D]/70 text-[#FFF1DC] font-bold text-xs uppercase tracking-[0.18em] flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(165,42,50,0.4)] transition-all active:scale-95"
               >
                 <Calendar className="w-4 h-4 text-[#C5A46D]" />
-                <span>Reserve a Table</span>
+                <span>Tisch reservieren</span>
               </button>
             ) : (
               <Link
@@ -229,7 +232,7 @@ export default function Navbar({
                 className="w-full py-3.5 px-5 rounded-2xl bg-[#A52A32] hover:bg-[#be313a] border border-[#C5A46D]/70 text-[#FFF1DC] font-bold text-xs uppercase tracking-[0.18em] flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(165,42,50,0.4)] transition-all"
               >
                 <Calendar className="w-4 h-4 text-[#C5A46D]" />
-                <span>Reserve a Table</span>
+                <span>Tisch reservieren</span>
               </Link>
             )}
 
@@ -249,7 +252,7 @@ export default function Navbar({
                 onClick={() => setMobileMenuOpen(false)}
                 className="block py-2.5 px-4 rounded-2xl text-[#FFF1DC]/80 hover:bg-[#C5A46D]/15 transition-colors"
               >
-                Contact & Location
+                Kontakt &amp; Standort
               </Link>
             </nav>
           </div>

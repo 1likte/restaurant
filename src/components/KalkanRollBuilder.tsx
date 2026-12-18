@@ -18,18 +18,18 @@ interface Ingredient {
 }
 
 const INGREDIENTS: Ingredient[] = [
-  { id: 'rice', name: 'Shari Rice', category: 'base', color: '#FFF1DC', price: 0, umami: 15, crunch: 5, spice: 0 },
-  { id: 'black-rice', name: 'Black Rice', category: 'base', color: '#3b3347', price: 1.5, umami: 25, crunch: 15, spice: 0 },
-  { id: 'nori', name: 'Crisp Nori', category: 'base', color: '#1c2a1c', price: 0, umami: 25, crunch: 20, spice: 0 },
-  { id: 'salmon', name: 'Salmon', category: 'filling', color: '#FF9671', price: 3.2, umami: 35, crunch: 5, spice: 0 },
-  { id: 'tuna', name: 'Bluefin Tuna', category: 'filling', color: '#A5223D', price: 3.8, umami: 40, crunch: 5, spice: 0 },
-  { id: 'shrimp', name: 'Shrimp Tempura', category: 'filling', color: '#E9A43C', price: 3.4, umami: 30, crunch: 45, spice: 5 },
+  { id: 'rice', name: 'Shari-Reis', category: 'base', color: '#FFF1DC', price: 0, umami: 15, crunch: 5, spice: 0 },
+  { id: 'black-rice', name: 'Schwarzer Reis', category: 'base', color: '#3b3347', price: 1.5, umami: 25, crunch: 15, spice: 0 },
+  { id: 'nori', name: 'Knuspriges Nori', category: 'base', color: '#1c2a1c', price: 0, umami: 25, crunch: 20, spice: 0 },
+  { id: 'salmon', name: 'Lachs', category: 'filling', color: '#FF9671', price: 3.2, umami: 35, crunch: 5, spice: 0 },
+  { id: 'tuna', name: 'Blauflossen-Thunfisch', category: 'filling', color: '#A5223D', price: 3.8, umami: 40, crunch: 5, spice: 0 },
+  { id: 'shrimp', name: 'Garnelen-Tempura', category: 'filling', color: '#E9A43C', price: 3.4, umami: 30, crunch: 45, spice: 5 },
   { id: 'avocado', name: 'Avocado', category: 'filling', color: '#72994D', price: 1.8, umami: 15, crunch: 5, spice: 0 },
-  { id: 'cucumber', name: 'Cucumber', category: 'filling', color: '#A8CC84', price: 1.0, umami: 5, crunch: 35, spice: 0 },
-  { id: 'mango', name: 'Fresh Mango', category: 'filling', color: '#F5B841', price: 1.6, umami: 10, crunch: 10, spice: 0 },
-  { id: 'sesame', name: 'Toasted Sesame', category: 'finish', color: '#C5A46D', price: 0.6, umami: 12, crunch: 20, spice: 0 },
+  { id: 'cucumber', name: 'Gurke', category: 'filling', color: '#A8CC84', price: 1.0, umami: 5, crunch: 35, spice: 0 },
+  { id: 'mango', name: 'Frische Mango', category: 'filling', color: '#F5B841', price: 1.6, umami: 10, crunch: 10, spice: 0 },
+  { id: 'sesame', name: 'Gerösteter Sesam', category: 'finish', color: '#C5A46D', price: 0.6, umami: 12, crunch: 20, spice: 0 },
   { id: 'tobiko', name: 'Orange Tobiko', category: 'finish', color: '#FF5E3A', price: 2.2, umami: 28, crunch: 30, spice: 5 },
-  { id: 'wasabi', name: 'Fresh Wasabi', category: 'finish', color: '#7aa05a', price: 0.8, umami: 10, crunch: 0, spice: 45 },
+  { id: 'wasabi', name: 'Frischer Wasabi', category: 'finish', color: '#7aa05a', price: 0.8, umami: 10, crunch: 0, spice: 45 },
   { id: 'spicy-mayo', name: 'Spicy Mayo', category: 'finish', color: '#E85D4A', price: 1.0, umami: 18, crunch: 0, spice: 35 },
 ];
 
@@ -43,12 +43,16 @@ const ROLL_PHOTOS = [
 const BASE_PRICE = 8.9;
 
 export default function KalkanRollBuilder({
-  title = 'Build Your Own Sushi Roll',
+  title = 'Stelle deine eigene Sushi-Rolle zusammen',
   currency = '€',
 }: {
   title?: string;
   currency?: string;
 }) {
+  const displayTitle =
+    title === 'Build Your Own Sushi Roll'
+      ? 'Stelle deine eigene Sushi-Rolle zusammen'
+      : title;
   const { addToCart, setIsCartOpen } = useCart();
   const [selectedIds, setSelectedIds] = useState<string[]>([
     'rice',
@@ -150,7 +154,7 @@ export default function KalkanRollBuilder({
   const hasBlackRice = selectedIds.includes('black-rice');
 
   const customRollName = useMemo(() => {
-    if (selected.length === 0) return 'Empty Plate';
+    if (selected.length === 0) return 'Leerer Teller';
     const hasSpicy = selectedIds.includes('spicy-mayo') || selectedIds.includes('wasabi');
     const hasTempura = selectedIds.includes('shrimp');
     const hasSalmon = selectedIds.includes('salmon');
@@ -179,10 +183,10 @@ export default function KalkanRollBuilder({
     if (selected.length === 0) return;
     const customProduct: Product = {
       id: `custom-roll-${Date.now()}`,
-      name: `${customRollName} (Custom 8 pcs)`,
+      name: `${customRollName} (Individuell 8 Stk.)`,
       nameEn: `${customRollName} (Custom 8 pcs)`,
       nameTr: `${customRollName} (Özel 8 Adet)`,
-      description: `Handcrafted custom roll: ${selected.map((s) => s.name).join(', ')}`,
+      description: `Handgefertigte Wunsch-Rolle: ${selected.map((s) => s.name).join(', ')}`,
       descriptionEn: `Handcrafted custom roll: ${selected.map((s) => s.name).join(', ')}`,
       descriptionTr: `Özel yapım roll: ${selected.map((s) => s.name).join(', ')}`,
       price: Number(totalPrice.toFixed(2)),
@@ -218,14 +222,14 @@ export default function KalkanRollBuilder({
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-10">
           <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.3em] text-[#C5A46D] mb-2">
-            <Sparkles className="w-3.5 h-3.5" /> Interactive Omakase Studio
+            <Sparkles className="w-3.5 h-3.5" /> Interaktives Omakase-Studio
           </span>
           <h2 className="font-jp font-black text-[clamp(1.9rem,5vw,3.5rem)] text-[#FFF1DC] leading-tight">
-            {title}
+            {displayTitle}
           </h2>
           <p className="text-sm text-[#FFF1DC]/65 mt-2 max-w-xl mx-auto">
-            Select your base, fillings, and finishes — preview your handcrafted Michelin-style
-            roll live, then add it straight to your order.
+            Wähle Basis, Füllungen und Finishes — sieh deine handgefertigte Rolle live entstehen
+            und füge sie direkt deiner Bestellung hinzu.
           </p>
         </div>
 
@@ -236,10 +240,10 @@ export default function KalkanRollBuilder({
               <div key={cat}>
                 <h3 className="text-[11px] uppercase tracking-[0.25em] text-[#C5A46D] mb-2.5 font-semibold">
                   {cat === 'base'
-                    ? '01 · Base & Wrap'
+                    ? '01 · Basis & Mantel'
                     : cat === 'filling'
-                      ? '02 · Core Fillings'
-                      : '03 · Chef Finishes'}
+                      ? '02 · Füllungen'
+                      : '03 · Chef-Finishes'}
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {INGREDIENTS.filter((i) => i.category === cat).map((ing) => {
@@ -279,7 +283,7 @@ export default function KalkanRollBuilder({
                 onClick={() => setSelectedIds([])}
                 className="inline-flex items-center gap-1.5 text-xs text-[#FFF1DC]/60 hover:text-[#C5A46D] transition-colors"
               >
-                <RotateCcw className="w-3.5 h-3.5" /> Reset roll
+                <RotateCcw className="w-3.5 h-3.5" /> Rolle zurücksetzen
               </button>
             </div>
           </div>
@@ -287,7 +291,7 @@ export default function KalkanRollBuilder({
           {/* Right: Photorealistic Roll Plate + Live Ingredient Tags + Metrics */}
           <div className="lg:col-span-5 bg-[#120e0c]/90 border border-[#C5A46D]/30 rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center">
             <span className="text-[10px] uppercase tracking-[0.25em] text-[#C5A46D]">
-              Your Creation · 8 pcs
+              Deine Kreation · 8 Stk.
             </span>
             <h3 className="font-jp font-black text-xl text-[#FFF1DC] mt-1">{customRollName}</h3>
 
@@ -338,7 +342,7 @@ export default function KalkanRollBuilder({
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center text-[#C5A46D]/70 text-xs px-6">
                     <span className="font-jp text-lg mb-1">巻</span>
-                    <span>Pick ingredients to craft your roll</span>
+                    <span>Wähle Zutaten für deine eigene Rolle</span>
                   </div>
                 )}
               </div>
@@ -362,8 +366,8 @@ export default function KalkanRollBuilder({
             <div className="w-full space-y-2 mb-5">
               {[
                 { label: 'Umami', val: metrics.umami, color: '#C5A46D' },
-                { label: 'Crunch', val: metrics.crunch, color: '#E9A43C' },
-                { label: 'Spice', val: metrics.spice, color: '#A52A32' },
+                { label: 'Knusper', val: metrics.crunch, color: '#E9A43C' },
+                { label: 'Schärfe', val: metrics.spice, color: '#A52A32' },
               ].map((m) => (
                 <div key={m.label} className="flex items-center gap-3 text-[11px]">
                   <span className="w-14 text-left text-[#FFF1DC]/70">{m.label}</span>
@@ -387,13 +391,13 @@ export default function KalkanRollBuilder({
               {added ? (
                 <>
                   <Check className="w-4 h-4" />
-                  <span>Added to Order!</span>
+                  <span>Zur Bestellung hinzugefügt!</span>
                 </>
               ) : (
                 <>
                   <ShoppingBag className="w-4 h-4" />
                   <span>
-                    Add Custom Roll · {currency}
+                    Wunsch-Rolle bestellen · {currency}
                     {totalPrice.toFixed(2)}
                   </span>
                 </>

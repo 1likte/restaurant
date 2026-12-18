@@ -199,12 +199,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const data = await res.json();
       if (res.ok && data.coupon) {
         setCoupon(data.coupon);
-        return { success: true, message: data.message || 'Coupon applied' };
+        return { success: true, message: data.message || 'Gutschein angewendet' };
       } else {
-        return { success: false, message: data.error || 'Invalid coupon' };
+        return { success: false, message: data.error || 'Ungültiger Gutscheincode' };
       }
     } catch {
-      return { success: false, message: 'Server connection error' };
+      return { success: false, message: 'Server-Verbindungsfehler' };
     }
   };
 

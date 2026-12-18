@@ -99,8 +99,8 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
     }, 450);
   };
 
-  const displayName = product.nameEn || product.name;
-  const displayDesc = product.descriptionEn || product.description;
+  const displayName = product.name;
+  const displayDesc = product.description;
 
   return (
     <>
@@ -117,7 +117,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close modal"
+            aria-label="Fenster schließen"
             className="absolute top-4 right-4 z-30 w-10 h-10 rounded-full bg-black/65 hover:bg-[#A52A32] text-[#FFF1DC] flex items-center justify-center border border-[#C5A46D]/40 backdrop-blur-md transition-all"
           >
             <X className="w-5 h-5" />
@@ -126,7 +126,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
           {/* LEFT: Full-Bleed High-Res Dish Photography (Click to Expand Fullscreen) */}
           <div
             onClick={() => setFullscreenImage(true)}
-            title="Click for fullscreen HD photo"
+            title="Klicken für HD-Vollbildansicht"
             className="relative md:col-span-6 h-[240px] sm:h-[320px] md:h-auto md:min-h-[560px] bg-[#0e0b09] overflow-hidden group cursor-zoom-in shrink-0"
           >
             <img
@@ -146,7 +146,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
               className="absolute top-4 left-4 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/60 hover:bg-[#C5A46D] text-[#FFF1DC] hover:text-[#171310] border border-[#C5A46D]/45 text-[11px] font-semibold tracking-wider uppercase backdrop-blur-md transition-all"
             >
               <Maximize2 className="w-3.5 h-3.5" />
-              <span>Full View</span>
+              <span>Vollbild</span>
             </button>
 
             {/* Bottom Tags Overlay */}
@@ -158,12 +158,12 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
               )}
               {product.tags?.includes('chef-choice') && (
                 <span className="px-3 py-1 bg-[#171310]/85 text-[#C5A46D] border border-[#C5A46D]/50 text-[10px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1 backdrop-blur-md">
-                  <Sparkles className="w-3 h-3" /> Chef Choice
+                  <Sparkles className="w-3 h-3" /> Chef-Empfehlung
                 </span>
               )}
               {product.tags?.includes('spicy') && (
                 <span className="px-3 py-1 bg-[#A52A32] text-[#FFF1DC] text-[10px] font-bold rounded-full uppercase tracking-wider flex items-center gap-1 shadow-md">
-                  <Flame className="w-3 h-3" /> Spicy
+                  <Flame className="w-3 h-3" /> Scharf
                 </span>
               )}
               {product.tags?.includes('vegan') && (
@@ -185,7 +185,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
               {/* Header Title & Price */}
               <div className="pr-8">
                 <span className="text-[10px] uppercase tracking-[0.28em] text-[#C5A46D]">
-                  Kalkan Restaurant · Crafted to Order
+                  Kalkan Restaurant · Frisch auf Bestellung gefertigt
                 </span>
                 <div className="flex items-baseline justify-between gap-4 mt-1">
                   <h3 className="font-jp font-black text-2xl sm:text-3xl text-[#FFF1DC] leading-tight">
@@ -212,7 +212,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
                 <div className="p-3.5 rounded-2xl bg-[#120e0c] border border-[#C5A46D]/20 flex items-start gap-2.5 text-xs text-[#FFF1DC]/75">
                   <ShieldAlert className="w-4 h-4 text-[#C5A46D] shrink-0 mt-0.5" />
                   <div>
-                    <strong className="text-[#FFF1DC]">Allergens &amp; Ingredients: </strong>
+                    <strong className="text-[#FFF1DC]">Allergene &amp; Zutaten: </strong>
                     <span>{product.allergens.join(', ')}</span>
                   </div>
                 </div>
@@ -310,13 +310,13 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
               {/* Special Note */}
               <div className="space-y-1.5">
                 <label className="text-[11px] uppercase tracking-[0.22em] font-semibold text-[#C5A46D] block">
-                  Chef Note (Optional)
+                  Hinweis für die Küche (Optional)
                 </label>
                 <textarea
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="No onions, extra ginger, sauce on the side..."
+                  placeholder="Ohne Zwiebeln, extra Ingwer, Soße separat..."
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#120e0c] border border-white/10 focus:border-[#C5A46D] text-xs text-[#FFF1DC] placeholder:text-[#FFF1DC]/35 outline-none"
                 />
               </div>
@@ -329,7 +329,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   className="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-[#FFF1DC]"
-                  aria-label="Decrease quantity"
+                  aria-label="Menge verringern"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
@@ -340,7 +340,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
                   type="button"
                   onClick={() => setQuantity((q) => q + 1)}
                   className="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-[#FFF1DC]"
-                  aria-label="Increase quantity"
+                  aria-label="Menge erhöhen"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
@@ -358,12 +358,12 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
                 {addedEffect ? (
                   <>
                     <Check className="w-4 h-4" />
-                    <span>Added to Order!</span>
+                    <span>Im Warenkorb!</span>
                   </>
                 ) : (
                   <>
                     <ShoppingBag className="w-4 h-4" />
-                    <span>Add to Order · €{totalPrice.toFixed(2)}</span>
+                    <span>In den Warenkorb · €{totalPrice.toFixed(2)}</span>
                   </>
                 )}
               </button>
@@ -381,11 +381,11 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
           <button
             type="button"
             onClick={() => setFullscreenImage(false)}
-            aria-label="Close fullscreen image"
+            aria-label="Vollbild schließen"
             className="absolute top-5 right-5 z-10 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-[#A52A32] border border-[#C5A46D]/40 text-[#FFF1DC] text-xs font-semibold uppercase tracking-wider transition-all"
           >
             <Minimize2 className="w-4 h-4" />
-            <span>Close</span>
+            <span>Schließen</span>
           </button>
 
           <img

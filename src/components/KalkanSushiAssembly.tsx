@@ -6,47 +6,49 @@ const LAYERS = [
   {
     id: 0,
     img: '/images/nigiri-step-1.jpg',
-    name: 'Shari Rice',
+    name: 'Shari-Reis',
     jp: '舎利',
-    note: 'Warm Koshihikari rice grains hand-pressed with aged akazu red vinegar at body temperature.',
+    note: 'Warmer Koshihikari-Reis, von Hand geformt und mit gereiftem Akazu-Rotessig verfeinert.',
   },
   {
     id: 1,
     img: '/images/nigiri-step-2.jpg',
-    name: 'Fresh Wasabi',
+    name: 'Frischer Wasabi',
     jp: '本山葵',
-    note: 'Freshly grated Shizuoka hon-wasabi root placed directly between rice and fish.',
+    note: 'Frisch geriebene Hon-Wasabi-Wurzel aus Shizuoka, direkt zwischen Reis und Fisch.',
   },
   {
     id: 2,
     img: '/images/nigiri-step-3.jpg',
-    name: 'Norwegian Salmon',
+    name: 'Norwegischer Lachs',
     jp: 'サーモン',
-    note: 'Marbled sashimi-grade salmon belly draped over the shari for melt-in-mouth richness.',
+    note: 'Zart marmorierter Lachsbauch in Sashimi-Qualität, perfekt auf dem Shari platziert.',
   },
   {
     id: 3,
     img: '/images/nigiri-step-4.jpg',
-    name: 'Toasted Sesame',
+    name: 'Gerösteter Sesam',
     jp: '胡麻',
-    note: 'Brushed with house nikiri soy glaze and finished with golden toasted white sesame seeds.',
+    note: 'Mit hausgemachter Nikiri-Sojaglasur bepinselt und mit goldbraunem Sesam vollendet.',
   },
   {
     id: 4,
     img: '/images/nigiri-step-5.jpg',
-    name: 'Spring Scallions',
+    name: 'Frühlingszwiebeln',
     jp: '葱',
-    note: 'Crowned with paper-thin hand-sliced negi rings for the final Michelin-star balance.',
+    note: 'Gekrönt mit hauchdünn geschnittenen Negi-Ringen für vollendete Harmonie.',
   },
 ];
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 export default function KalkanSushiAssembly({
-  title = 'PRECISION IN EVERY LAYER',
+  title = 'PRÄZISION IN JEDER SCHICHT',
 }: {
   title?: string;
 }) {
+  const displayTitle =
+    title === 'PRECISION IN EVERY LAYER' ? 'PRÄZISION IN JEDER SCHICHT' : title;
   const secRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
@@ -107,10 +109,10 @@ export default function KalkanSushiAssembly({
     >
       <div className="sticky top-0 h-[100svh] flex flex-col items-center justify-center px-4 sm:px-[5vw] pt-16 sm:pt-20 pb-4 text-center overflow-hidden">
         <p className="text-[11px] uppercase tracking-[0.35em] text-[#C5A46D] mb-2">
-          Scroll to Assemble · Click Any Layer
+          Scrollen zum Zubereiten · Schicht anklicken
         </p>
         <h2 className="font-jp font-black text-[clamp(1.8rem,5.2vw,3.6rem)] leading-tight text-[#FFF1DC]">
-          {title}
+          {displayTitle}
         </h2>
 
         {/* Photorealistic 5-Stage Stacked Macro Nigiri Showcase (Zero square edges — pure circular fade into #120e0c) */}

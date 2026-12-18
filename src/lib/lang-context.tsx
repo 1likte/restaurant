@@ -12,13 +12,13 @@ interface LangContextType {
 const LangContext = createContext<LangContextType | undefined>(undefined);
 
 export function LangProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Language>('en');
+  const [lang, setLangState] = useState<Language>('de');
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem('kalkan_lang') as Language;
       if (saved && ['de', 'tr', 'en'].includes(saved)) {
-        setLangState(saved);
+        setLangState('de');
       }
     } catch (e) {
       console.error(e);
@@ -35,8 +35,8 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
   };
 
   const t = (key: keyof typeof translations['de'], params?: Record<string, string | number>): string => {
-    const dict = translations[lang] || translations['en'];
-    let text = dict[key] || translations['en'][key] || translations['de'][key] || key;
+    const dict = translations[lang] || translations['de'];
+    let text = dict[key] || translations['de'][key] || translations['en'][key] || key;
 
     if (params) {
       Object.entries(params).forEach(([k, val]) => {

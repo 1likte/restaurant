@@ -21,11 +21,13 @@ interface KalkanHeroConveyorProps {
 
 export default function KalkanHeroConveyor({
   dishes: dishesProp,
-  tagline = 'Every Bite. A Different World.',
+  tagline = 'Jeder Bissen. Eine eigene Welt.',
   currency = '€',
   onViewMenu,
   onBookTable,
 }: KalkanHeroConveyorProps) {
+  const displayTagline =
+    tagline === 'Every Bite. A Different World.' ? 'Jeder Bissen. Eine eigene Welt.' : tagline;
   const { addToCart, setIsCartOpen } = useCart();
   const [activeIdx, setActiveIdx] = useState(0);
   const [textSwitching, setTextSwitching] = useState(false);
@@ -332,7 +334,7 @@ export default function KalkanHeroConveyor({
         >
           <div className="flex items-center gap-2.5 mb-1.5">
             <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-[#C5A46D] truncate">
-              {tagline}
+              {displayTagline}
             </span>
             <span className="font-jp text-[11px] text-[#FFF1DC]/60 border-l border-[#C5A46D]/40 pl-2.5 shrink-0">
               {currentDish.jp}
@@ -380,12 +382,12 @@ export default function KalkanHeroConveyor({
               {justAdded ? (
                 <>
                   <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                  <span>Added!</span>
+                  <span>Hinzugefügt!</span>
                 </>
               ) : (
                 <>
                   <ShoppingBag className="w-3.5 h-3.5" />
-                  <span>Order · {currency}{currentDish.price.toFixed(2)}</span>
+                  <span>Bestellen · {currency}{currentDish.price.toFixed(2)}</span>
                 </>
               )}
             </button>
@@ -399,7 +401,7 @@ export default function KalkanHeroConveyor({
                 color: 'var(--c3)',
               }}
             >
-              Full Menu
+              Speisekarte
             </button>
 
             <button
@@ -412,7 +414,7 @@ export default function KalkanHeroConveyor({
               }}
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Book Table</span>
+              <span>Tisch reservieren</span>
             </button>
           </div>
         </div>
@@ -421,14 +423,14 @@ export default function KalkanHeroConveyor({
         <div className="hidden xl:flex flex-col gap-3 absolute right-4 sm:right-6 top-[104px] z-30 w-56 p-4 rounded-2xl bg-black/35 backdrop-blur-xl border border-[#C5A46D]/25 pointer-events-auto">
           <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-[#C5A46D]">
             <span className="flex items-center gap-1.5">
-              <Flame className="w-3.5 h-3.5" /> Taste Profile
+              <Flame className="w-3.5 h-3.5" /> Geschmacksprofil
             </span>
             <span className="text-[#FFF1DC]/70">{currentDish.pieces}</span>
           </div>
           {[
             { label: 'Umami', val: currentDish.profile.umami },
-            { label: 'Freshness', val: currentDish.profile.freshness },
-            { label: 'Richness', val: currentDish.profile.richness },
+            { label: 'Frische', val: currentDish.profile.freshness },
+            { label: 'Intensität', val: currentDish.profile.richness },
           ].map((stat) => (
             <div key={stat.label} className="space-y-1">
               <div className="flex justify-between text-[11px] text-[#FFF1DC]/80">
@@ -450,7 +452,7 @@ export default function KalkanHeroConveyor({
             <span className="flex items-center gap-1">
               <Utensils className="w-3 h-3 text-[#C5A46D]" /> {currentDish.calories}
             </span>
-            <span>Drag plate ⇄</span>
+            <span>Teller drehen ⇄</span>
           </div>
         </div>
 
@@ -488,7 +490,7 @@ export default function KalkanHeroConveyor({
           <button
             type="button"
             onClick={() => go(-1)}
-            aria-label="Previous dish"
+            aria-label="Vorheriges Gericht"
             className="w-11 h-11 rounded-full border border-[#C5A46D]/70 bg-black/50 hover:bg-[#C5A46D] hover:text-[#171310] backdrop-blur-md flex items-center justify-center transition-all active:scale-90"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -504,7 +506,7 @@ export default function KalkanHeroConveyor({
                 key={d.id}
                 type="button"
                 onClick={() => pick(i)}
-                aria-label={`Select ${d.name}`}
+                aria-label={`${d.name} auswählen`}
                 className={`h-2.5 rounded-full transition-all duration-300 ${
                   i === activeIdx
                     ? 'w-7 bg-[#FFF1DC] shadow-[0_0_12px_rgba(255,241,220,0.6)]'
@@ -517,7 +519,7 @@ export default function KalkanHeroConveyor({
           <button
             type="button"
             onClick={() => go(1)}
-            aria-label="Next dish"
+            aria-label="Nächstes Gericht"
             className="w-11 h-11 rounded-full border border-[#C5A46D]/70 bg-black/50 hover:bg-[#C5A46D] hover:text-[#171310] backdrop-blur-md flex items-center justify-center transition-all active:scale-90"
           >
             <ArrowRight className="w-4 h-4" />

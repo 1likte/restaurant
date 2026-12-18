@@ -9,7 +9,7 @@ interface KalkanLoaderProps {
 
 export default function KalkanLoader({
   brandName = 'KALKAN RESTAURANT',
-  brandSubtitle = 'The Art of Japanese Cuisine',
+  brandSubtitle = 'Die Kunst der japanischen Küche',
 }: KalkanLoaderProps) {
   const [gone, setGone] = useState(false);
 
@@ -35,7 +35,7 @@ export default function KalkanLoader({
     <div
       onClick={() => setGone(true)}
       role="status"
-      aria-label="Loading Kalkan Restaurant"
+      aria-label="Kalkan Restaurant wird geladen"
       className="fixed inset-0 z-[300] bg-[#171310] flex items-center justify-center overflow-hidden cursor-pointer animate-kalkan-loader"
     >
       {/* Rising Crimson Sun */}

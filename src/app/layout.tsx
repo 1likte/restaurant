@@ -14,12 +14,12 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'Kalkan Restaurant — The Art of Japanese Cuisine',
+  title: 'Kalkan Restaurant — Die Kunst der japanischen Küche',
   description:
-    'Kalkan Restaurant — Cinematic Japanese dining experience. Handcrafted sushi, signature sashimi, gourmet fusion creations, and online ordering.',
+    'Kalkan Restaurant — Einzigartiges japanisches Genusserlebnis. Handgefertigtes Sushi, Signature Sashimi, Gourmet-Fusion-Kreationen und Online-Bestellung.',
   keywords: [
     'Kalkan Restaurant',
-    'Japanese Cuisine',
+    'Japanische Küche',
     'Sushi',
     'Sashimi',
     'Omakase',
@@ -33,7 +33,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="de" className="scroll-smooth">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

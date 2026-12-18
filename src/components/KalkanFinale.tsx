@@ -19,12 +19,20 @@ interface KalkanFinaleProps {
 export default function KalkanFinale({
   dishes: dishesProp,
   brandName = 'KALKAN RESTAURANT',
-  finaleTitle = 'SIX SIGNATURES. ONE EXTRAORDINARY EXPERIENCE.',
+  finaleTitle = 'SECHS SIGNATUREN. EIN AUSSERGEWÖHNLICHES ERLEBNIS.',
   footerNote,
   settings,
   onReserveClick,
 }: KalkanFinaleProps) {
   const dishes = (dishesProp && dishesProp.length >= 2 ? dishesProp : SIGNATURE_DISHES).slice(0, 8);
+  const displayFinaleTitle =
+    finaleTitle === 'SIX SIGNATURES. ONE EXTRAORDINARY EXPERIENCE.'
+      ? 'SECHS SIGNATUREN. EIN AUSSERGEWÖHNLICHES ERLEBNIS.'
+      : finaleTitle;
+  const displayFooterNote =
+    footerNote && !footerNote.includes('The Art of Japanese Cuisine')
+      ? footerNote
+      : `© ${new Date().getFullYear()} ${brandName} — Die Kunst der japanischen Küche`;
 
   return (
     <section
@@ -35,10 +43,10 @@ export default function KalkanFinale({
       }}
     >
       <p className="text-[11px] uppercase tracking-[0.35em] text-[#C5A46D] mb-3">
-        Omakase · Crafted to Order
+        Omakase · Frisch auf Bestellung gefertigt
       </p>
       <h2 className="font-jp font-black text-[clamp(1.8rem,5.5vw,3.8rem)] leading-tight text-[#FFF1DC] max-w-4xl mx-auto">
-        {finaleTitle}
+        {displayFinaleTitle}
       </h2>
 
       {/* Spinning Lazy-Susan Table */}
@@ -84,9 +92,9 @@ export default function KalkanFinale({
         >
           <Calendar className="w-3.5 h-3.5 sm:w-5 sm:h-5 text-[#C5A46D]" />
           <span className="font-jp font-bold text-[10px] sm:text-xs tracking-widest uppercase">
-            Reserve
+            Reservieren
           </span>
-          <span className="text-[8px] sm:text-[10px] text-[#FFF1DC]/65">Book a table</span>
+          <span className="text-[8px] sm:text-[10px] text-[#FFF1DC]/65">Tisch buchen</span>
         </button>
       </div>
 
@@ -113,13 +121,13 @@ export default function KalkanFinale({
           </span>
           <span className="flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-[#C5A46D]" />
-            {settings?.openingHours || 'Daily 11:30 – 23:00'}
+            {settings?.openingHours || 'Täglich 11:30 – 23:00 Uhr'}
           </span>
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-5 text-xs text-[#C5A46D]/80 tracking-wider uppercase mb-5">
           <Link href="/contact" className="hover:text-[#FFF1DC] transition-colors">
-            Contact
+            Kontakt
           </Link>
           <Link href="/impressum" className="hover:text-[#FFF1DC] transition-colors">
             Impressum
@@ -133,7 +141,7 @@ export default function KalkanFinale({
         </div>
 
         <p className="text-xs text-[#C5A46D]/60 tracking-[0.14em]">
-          {footerNote || `© ${new Date().getFullYear()} ${brandName} — The Art of Japanese Cuisine`}
+          {displayFooterNote}
         </p>
       </footer>
     </section>
