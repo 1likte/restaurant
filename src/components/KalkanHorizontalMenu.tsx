@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { Check, ShoppingBag, Play, Pause, X, Volume2, VolumeX, ChevronDown } from 'lucide-react';
+import { Check, ShoppingBag, Play, X, Volume2, VolumeX, ChevronDown } from 'lucide-react';
 import {
   SIGNATURE_DISHES,
   SignatureDish,
@@ -33,27 +33,9 @@ export default function KalkanHorizontalMenu({
   const [addedId, setAddedId] = useState<string | null>(null);
   const [playingIdx, setPlayingIdx] = useState<number | null>(null);
   const [muted, setMuted] = useState(true);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(false);
-  const isAutoPlayingRef = useRef(false);
   const [videoReady, setVideoReady] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const [closing, setClosing] = useState(false);
-
-  useEffect(() => {
-    isAutoPlayingRef.current = isAutoPlaying;
-  }, [isAutoPlaying]);
-
-  const openVideoAt = useCallback((idx: number) => {
-    const isTouchDevice =
-      typeof window !== 'undefined' &&
-      (window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window);
-    setVideoReady(false);
-    setVideoError(false);
-    // On mobile phones, start playing immediately on tap so iOS/Android never freezes on a black frame
-    setIsAutoPlaying(isTouchDevice);
-    isAutoPlayingRef.current = isTouchDevice;
-    setPlayingIdx(idx);
-  }, []);
 
   const dishes = dishesProp && dishesProp.length >= 2 ? dishesProp : SIGNATURE_DISHES;
 
@@ -85,13 +67,71 @@ export default function KalkanHorizontalMenu({
     };
   }, [dishes.length]);
 
+  /**
+   * CRITICAL FOR MOBILE (iOS Safari & Android Chrome):
+   * Because the <video> element is ALWAYS mounted in the DOM, we assign its src and
+   * call video.play() SYNCHRONOUSLY inside the user's tap handler on the Play button!
+   * That unlocks the hardware video decoder immediately so scroll-scrubbing renders
+   * crisp frames right away with ZERO black screen and NO second Play button needed.
+   */
+  const openVideoAt = useCallback(
+    (idx: number) => {
+      const dish = dishes[idx];
+      if (!dish?.videoUrl) return;
+
+      setVideoReady(false);
+      setVideoError(false);
+      setClosing(false);
+      setPlayingIdx(idx);
+
+      const video = videoRef.current;
+      if (video) {
+        try {
+          video.muted = true;
+          setMuted(true);
+          if (video.getAttribute('src') !== dish.videoUrl) {
+            video.setAttribute('src', dish.videoUrl);
+            video.load();
+          } else {
+            video.currentTime = 0.01;
+          }
+          // Synchronous play() inside tap gesture unlocks mobile decoder!
+          const p = video.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              video.pause();
+              try {
+                video.currentTime = 0.01;
+              } catch {
+                // ignore
+              }
+              setVideoReady(true);
+            }).catch(() => {
+              // Wait for loadeddata fallback
+            });
+          }
+        } catch {
+          // ignore
+        }
+      }
+    },
+    [dishes]
+  );
+
   // Smoothly close vertical video modal and slide right to the next Signature dish
   const advanceToNextSignature = useCallback(
     (fromIdx: number) => {
       setClosing(true);
+      const video = videoRef.current;
+      if (video) {
+        try {
+          video.pause();
+        } catch {
+          // ignore
+        }
+      }
       setTimeout(() => {
         setPlayingIdx(null);
-        setIsAutoPlaying(false);
         setClosing(false);
         const sec = secRef.current;
         if (!sec) return;
@@ -104,12 +144,12 @@ export default function KalkanHorizontalMenu({
         } else {
           document.getElementById('full')?.scrollIntoView({ behavior: 'smooth' });
         }
-      }, 280);
+      }, 260);
     },
     [dishes.length]
   );
 
-  // Scroll-scrubbed vertical video engine (locks background page scroll; desktop wheel + mobile touch scrub 0% -> 100%)
+  // Pure scroll-scrubbed vertical video engine (desktop mouse wheel + mobile finger swipe)
   useEffect(() => {
     if (playingIdx === null) return;
 
@@ -128,56 +168,19 @@ export default function KalkanHorizontalMenu({
     let touchLastY = 0;
     let rafId = 0;
 
-    // Prime hardware video decoder on open: play immediately on mobile, or decode frame 0 on desktop
-    const prime = () => {
-      video.muted = true;
-      const p = video.play();
-      if (p && typeof p.then === 'function') {
-        p.then(() => {
-          setVideoReady(true);
-          if (!isAutoPlayingRef.current) {
-            video.pause();
-            try {
-              video.currentTime = 0.01;
-            } catch {
-              // ignore
-            }
-          }
-        }).catch(() => {
-          // If autoplay blocked, still reveal video once data loads so user can tap Play
-        });
-      }
-    };
-    const onDataReady = () => {
-      setVideoReady(true);
-      if (isAutoPlayingRef.current && video.paused) {
-        video.play().catch(() => {});
-      }
-    };
-    video.addEventListener('loadeddata', onDataReady);
-    video.addEventListener('canplay', onDataReady);
-    if (video.readyState >= 2) {
-      onDataReady();
-      prime();
-    } else {
-      video.addEventListener('loadedmetadata', prime, { once: true });
-      video.load();
-    }
-
     const onSeeked = () => {
       isSeeking = false;
     };
     video.addEventListener('seeked', onSeeked);
 
-    // Desktop mouse wheel scrubs the vertical video
+    // Desktop mouse wheel scrubs the vertical video 0% -> 100%
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       if (finished) return;
-      // ~1800px of total wheel scroll covers 0% -> 100% smoothly
-      targetProgress = clamp(targetProgress + e.deltaY / 1800, 0, 1);
+      targetProgress = clamp(targetProgress + e.deltaY / 1600, 0, 1);
     };
 
-    // Mobile finger swipe scrubs the vertical video
+    // Mobile vertical finger swipe scrubs the video 0% -> 100%
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length > 0) touchLastY = e.touches[0].clientY;
     };
@@ -185,9 +188,9 @@ export default function KalkanHorizontalMenu({
       e.preventDefault();
       if (finished || e.touches.length === 0) return;
       const curY = e.touches[0].clientY;
-      const dy = touchLastY - curY; // swipe up = forward
+      const dy = touchLastY - curY; // swipe up = scroll forward
       touchLastY = curY;
-      targetProgress = clamp(targetProgress + dy / 520, 0, 1);
+      targetProgress = clamp(targetProgress + dy / 460, 0, 1);
     };
 
     const onKey = (e: KeyboardEvent) => {
@@ -205,23 +208,7 @@ export default function KalkanHorizontalMenu({
     const tick = (now: number) => {
       rafId = requestAnimationFrame(tick);
 
-      const dur = video.duration;
-      if (isAutoPlayingRef.current) {
-        if (dur && !Number.isNaN(dur) && Number.isFinite(dur)) {
-          const prog = clamp(video.currentTime / dur, 0, 1);
-          smoothProgress = prog;
-          targetProgress = prog;
-          if (videoBarRef.current) {
-            videoBarRef.current.style.width = `${(prog * 100).toFixed(1)}%`;
-          }
-          if (scrollHintRef.current) {
-            scrollHintRef.current.style.opacity = '0';
-          }
-        }
-        return;
-      }
-
-      smoothProgress += (targetProgress - smoothProgress) * 0.16;
+      smoothProgress += (targetProgress - smoothProgress) * 0.18;
       if (Math.abs(targetProgress - smoothProgress) < 0.0005) {
         smoothProgress = targetProgress;
       }
@@ -233,10 +220,11 @@ export default function KalkanHorizontalMenu({
         scrollHintRef.current.style.opacity = clamp(1 - smoothProgress * 10).toFixed(3);
       }
 
+      const dur = video.duration;
       if (dur && !Number.isNaN(dur) && Number.isFinite(dur)) {
-        if (!isSeeking && !video.seeking && now - lastSeekTs >= 32) {
-          const desired = clamp(smoothProgress, 0, 0.996) * dur;
-          if (Math.abs(video.currentTime - desired) > 0.025) {
+        if (!isSeeking && !video.seeking && now - lastSeekTs >= 28) {
+          const desired = clamp(smoothProgress, 0.002, 0.996) * dur;
+          if (Math.abs(video.currentTime - desired) > 0.02) {
             isSeeking = true;
             lastSeekTs = now;
             try {
@@ -248,7 +236,7 @@ export default function KalkanHorizontalMenu({
         }
       }
 
-      // Reached end of video -> close vertical window and slide to next Signature dish!
+      // Reached end of video -> close vertical window and slide right to next Signature dish!
       if (!finished && smoothProgress >= 0.985) {
         finished = true;
         advanceToNextSignature(playingIdx);
@@ -265,9 +253,6 @@ export default function KalkanHorizontalMenu({
       cancelAnimationFrame(rafId);
       document.body.style.overflow = prevOverflow;
       video.removeEventListener('seeked', onSeeked);
-      video.removeEventListener('loadedmetadata', prime);
-      video.removeEventListener('loadeddata', onDataReady);
-      video.removeEventListener('canplay', onDataReady);
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('touchmove', onTouchMove);
@@ -289,6 +274,7 @@ export default function KalkanHorizontalMenu({
   };
 
   const activeVideoDish = playingIdx !== null ? dishes[playingIdx] : null;
+  const isModalOpen = Boolean(activeVideoDish && activeVideoDish.videoUrl && playingIdx !== null);
 
   return (
     <section
@@ -413,189 +399,160 @@ export default function KalkanHorizontalMenu({
           })}
         </div>
 
-        {/* VERTICAL (9:16) SCROLL-SCRUBBED VIDEO WINDOW */}
-        {activeVideoDish && activeVideoDish.videoUrl && playingIdx !== null && (
+        {/* PERSISTENT VERTICAL (9:16) PURE SCROLL-SCRUBBED VIDEO WINDOW (Always mounted so first tap unlocks mobile decoder synchronously!) */}
+        <div
+          onClick={() => setPlayingIdx(null)}
+          aria-hidden={!isModalOpen}
+          className={`fixed inset-0 z-[130] bg-black/85 backdrop-blur-xl flex items-center justify-center p-4 sm:p-6 transition-opacity duration-300 ${
+            isModalOpen && !closing
+              ? 'opacity-100 pointer-events-auto'
+              : 'opacity-0 pointer-events-none'
+          }`}
+        >
+          {/* Vertical 9:16 Portrait Window */}
           <div
-            onClick={() => setPlayingIdx(null)}
-            className={`fixed inset-0 z-[130] bg-black/85 backdrop-blur-xl flex items-center justify-center p-4 sm:p-6 transition-opacity duration-300 ${
-              closing ? 'opacity-0' : 'opacity-100'
+            onClick={(e) => e.stopPropagation()}
+            className={`relative h-[min(86svh,760px)] aspect-[9/16] max-w-[92vw] rounded-[28px] overflow-hidden bg-[#0d0a08] border border-[#C5A46D]/55 shadow-[0_32px_90px_rgba(0,0,0,0.9)] transition-transform duration-300 touch-none ${
+              isModalOpen && !closing ? 'scale-100' : 'scale-95'
             }`}
           >
-            {/* Vertical 9:16 Portrait Window */}
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className={`relative h-[min(86svh,760px)] aspect-[9/16] max-w-[92vw] rounded-[28px] overflow-hidden bg-[#0d0a08] border border-[#C5A46D]/55 shadow-[0_32px_90px_rgba(0,0,0,0.9)] transition-transform duration-300 ${
-                closing ? 'scale-95' : 'scale-100'
-              }`}
-            >
-              {/* Never-black-screen fallback poster & golden spinner while mobile buffers */}
-              {!videoReady && (
-                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#0d0a08]">
-                  {activeVideoDish.image && (
-                    <img
-                      src={activeVideoDish.image}
-                      alt={activeVideoDish.name}
-                      className="absolute inset-0 w-full h-full object-cover opacity-55 blur-[2px] scale-105"
-                    />
+            {/* Poster & golden loader while video buffers */}
+            {isModalOpen && !videoReady && (
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#0d0a08]">
+                {activeVideoDish?.image && (
+                  <img
+                    src={activeVideoDish.image}
+                    alt={activeVideoDish.name}
+                    className="absolute inset-0 w-full h-full object-cover opacity-55 blur-[2px] scale-105"
+                  />
+                )}
+                <div className="relative z-10 flex flex-col items-center gap-3 px-6 text-center">
+                  {videoError ? (
+                    <p className="text-xs text-[#FFF1DC] bg-black/75 px-4 py-2 rounded-full border border-[#A52A32]">
+                      Video could not be loaded.
+                    </p>
+                  ) : (
+                    <>
+                      <div className="w-10 h-10 rounded-full border-2 border-[#C5A46D] border-t-transparent animate-spin" />
+                      <span className="text-[11px] uppercase tracking-[0.22em] text-[#FFF1DC] drop-shadow">
+                        Loading Video…
+                      </span>
+                    </>
                   )}
-                  <div className="relative z-10 flex flex-col items-center gap-3 px-6 text-center">
-                    {videoError ? (
-                      <p className="text-xs text-[#FFF1DC] bg-black/75 px-4 py-2 rounded-full border border-[#A52A32]">
-                        Video could not be loaded. Tap Next to continue.
-                      </p>
-                    ) : (
-                      <>
-                        <div className="w-10 h-10 rounded-full border-2 border-[#C5A46D] border-t-transparent animate-spin" />
-                        <span className="text-[11px] uppercase tracking-[0.22em] text-[#FFF1DC] drop-shadow">
-                          Loading Video…
-                        </span>
-                      </>
-                    )}
+                </div>
+              </div>
+            )}
+
+            {/* Always-mounted <video> element — unlocked synchronously inside the user's Play tap */}
+            <video
+              ref={videoRef}
+              poster={activeVideoDish?.image}
+              muted={muted}
+              playsInline
+              preload="auto"
+              disablePictureInPicture
+              onLoadedData={() => setVideoReady(true)}
+              onSeeked={() => setVideoReady(true)}
+              onError={() => {
+                if (isModalOpen) setVideoError(true);
+              }}
+              style={{ transform: 'translate3d(0, 0, 0)' }}
+              className="w-full h-full object-cover will-change-transform"
+            />
+
+            {/* Subtle Top & Bottom Cinema Gradients */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(13,10,8,0.65) 0%, transparent 22%, transparent 65%, rgba(13,10,8,0.92) 100%)',
+              }}
+            />
+
+            {/* Top Bar: Counter + Mute + Close (NO second Play button!) */}
+            {isModalOpen && activeVideoDish && playingIdx !== null && (
+              <>
+                <div className="absolute top-3.5 inset-x-3.5 z-20 flex items-center justify-between gap-2">
+                  <span className="px-3 py-1 rounded-full bg-black/55 border border-[#C5A46D]/40 text-[10px] font-bold uppercase tracking-[0.2em] text-[#C5A46D] backdrop-blur-md">
+                    {String(playingIdx + 1).padStart(2, '0')} / {String(dishes.length).padStart(2, '0')}
+                  </span>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setMuted((m) => !m)}
+                      aria-label={muted ? 'Unmute video' : 'Mute video'}
+                      className="w-9 h-9 rounded-full bg-black/60 hover:bg-black/85 border border-[#C5A46D]/45 text-[#FFF1DC] flex items-center justify-center backdrop-blur-md transition-all"
+                    >
+                      {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPlayingIdx(null)}
+                      aria-label="Close video window"
+                      className="w-9 h-9 rounded-full bg-black/60 hover:bg-[#A52A32] border border-[#C5A46D]/45 text-[#FFF1DC] flex items-center justify-center backdrop-blur-md transition-all"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
-              )}
 
-              <video
-                ref={videoRef}
-                key={activeVideoDish.videoUrl}
-                src={activeVideoDish.videoUrl}
-                poster={activeVideoDish.image}
-                autoPlay={isAutoPlaying}
-                muted={muted}
-                playsInline
-                preload="auto"
-                disablePictureInPicture
-                onLoadedData={() => setVideoReady(true)}
-                onPlaying={() => setVideoReady(true)}
-                onError={() => setVideoError(true)}
-                onEnded={() => advanceToNextSignature(playingIdx)}
-                onClick={() => {
-                  const v = videoRef.current;
-                  if (!v) return;
-                  if (v.paused) {
-                    v.play().then(() => {
-                      setVideoReady(true);
-                      setIsAutoPlaying(true);
-                    }).catch(() => {});
-                  } else {
-                    v.pause();
-                    setIsAutoPlaying(false);
-                  }
-                }}
-                style={{ transform: 'translate3d(0, 0, 0)' }}
-                className="w-full h-full object-cover will-change-transform cursor-pointer"
-              />
-
-              {/* Subtle Top & Bottom Cinema Gradients */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background:
-                    'linear-gradient(180deg, rgba(13,10,8,0.65) 0%, transparent 22%, transparent 65%, rgba(13,10,8,0.92) 100%)',
-                }}
-              />
-
-              {/* Top Bar: Controls */}
-              <div className="absolute top-3.5 inset-x-3.5 z-20 flex items-center justify-between gap-2">
-                <span className="px-3 py-1 rounded-full bg-black/55 border border-[#C5A46D]/40 text-[10px] font-bold uppercase tracking-[0.2em] text-[#C5A46D] backdrop-blur-md">
-                  {String(playingIdx + 1).padStart(2, '0')} / {String(dishes.length).padStart(2, '0')}
-                </span>
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const v = videoRef.current;
-                      if (!v) return;
-                      if (v.paused) {
-                        v.play().then(() => setIsAutoPlaying(true)).catch(() => {});
-                      } else {
-                        v.pause();
-                        setIsAutoPlaying(false);
-                      }
-                    }}
-                    aria-label={isAutoPlaying ? 'Pause video' : 'Play video'}
-                    className="w-9 h-9 rounded-full bg-[#A52A32]/85 hover:bg-[#be313a] border border-[#C5A46D]/60 text-[#FFF1DC] flex items-center justify-center backdrop-blur-md transition-all"
-                  >
-                    {isAutoPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setMuted((m) => !m)}
-                    aria-label={muted ? 'Unmute video' : 'Mute video'}
-                    className="w-9 h-9 rounded-full bg-black/60 hover:bg-black/85 border border-[#C5A46D]/45 text-[#FFF1DC] flex items-center justify-center backdrop-blur-md transition-all"
-                  >
-                    {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsAutoPlaying(false);
-                      setPlayingIdx(null);
-                    }}
-                    aria-label="Close video window"
-                    className="w-9 h-9 rounded-full bg-black/60 hover:bg-[#A52A32] border border-[#C5A46D]/45 text-[#FFF1DC] flex items-center justify-center backdrop-blur-md transition-all"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Scroll-to-Scrub Hint (fades out as user scrolls) */}
-              <div
-                ref={scrollHintRef}
-                className="absolute top-16 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-opacity"
-              >
-                <span className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-black/65 border border-[#C5A46D]/50 text-[10px] uppercase tracking-[0.22em] text-[#FFF1DC] backdrop-blur-md whitespace-nowrap shadow-lg">
-                  <span>Scroll to Watch</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#C5A46D] animate-bounce" />
-                </span>
-              </div>
-
-              {/* Bottom Dish Info & Actions */}
-              <div className="absolute bottom-5 inset-x-4 z-20 space-y-3">
-                <div>
-                  <h3 className="font-jp font-black text-xl text-[#FFF1DC] leading-tight drop-shadow-md">
-                    {activeVideoDish.name}
-                  </h3>
-                  <p className="text-[11px] text-[#FFF1DC]/75 mt-0.5 line-clamp-2">
-                    {activeVideoDish.description}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleAdd(playingIdx)}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full bg-[#A52A32] hover:bg-[#be313a] border border-[#C5A46D] text-[#FFF1DC] text-[11px] font-bold uppercase tracking-[0.14em] shadow-lg transition-all active:scale-95"
-                  >
-                    <ShoppingBag className="w-3.5 h-3.5" />
-                    <span>
-                      Order · {currency}
-                      {activeVideoDish.price.toFixed(2)}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => advanceToNextSignature(playingIdx)}
-                    className="px-3.5 py-2.5 rounded-full bg-black/65 hover:bg-black/90 border border-[#C5A46D]/45 text-[#FFF1DC] text-[11px] font-semibold uppercase tracking-wider backdrop-blur-md transition-all"
-                  >
-                    Next →
-                  </button>
-                </div>
-              </div>
-
-              {/* Bottom Gold Scroll Progress Bar */}
-              <div className="absolute bottom-0 inset-x-0 h-1.5 bg-white/15">
+                {/* Scroll-to-Watch Hint */}
                 <div
-                  ref={videoBarRef}
-                  className="h-full bg-gradient-to-r from-[#C5A46D] to-[#A52A32] w-0"
-                />
-              </div>
+                  ref={scrollHintRef}
+                  className="absolute top-16 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-opacity"
+                >
+                  <span className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-black/65 border border-[#C5A46D]/50 text-[10px] uppercase tracking-[0.22em] text-[#FFF1DC] backdrop-blur-md whitespace-nowrap shadow-lg">
+                    <span>Swipe / Scroll to Watch</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-[#C5A46D] animate-bounce" />
+                  </span>
+                </div>
+
+                {/* Bottom Dish Info & Actions */}
+                <div className="absolute bottom-5 inset-x-4 z-20 space-y-3">
+                  <div>
+                    <h3 className="font-jp font-black text-xl text-[#FFF1DC] leading-tight drop-shadow-md">
+                      {activeVideoDish.name}
+                    </h3>
+                    <p className="text-[11px] text-[#FFF1DC]/75 mt-0.5 line-clamp-2">
+                      {activeVideoDish.description}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleAdd(playingIdx)}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full bg-[#A52A32] hover:bg-[#be313a] border border-[#C5A46D] text-[#FFF1DC] text-[11px] font-bold uppercase tracking-[0.14em] shadow-lg transition-all active:scale-95"
+                    >
+                      <ShoppingBag className="w-3.5 h-3.5" />
+                      <span>
+                        Order · {currency}
+                        {activeVideoDish.price.toFixed(2)}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => advanceToNextSignature(playingIdx)}
+                      className="px-3.5 py-2.5 rounded-full bg-black/65 hover:bg-black/90 border border-[#C5A46D]/45 text-[#FFF1DC] text-[11px] font-semibold uppercase tracking-wider backdrop-blur-md transition-all"
+                    >
+                      Next →
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* Bottom Gold Scroll Progress Bar */}
+            <div className="absolute bottom-0 inset-x-0 h-1.5 bg-white/15">
+              <div
+                ref={videoBarRef}
+                className="h-full bg-gradient-to-r from-[#C5A46D] to-[#A52A32] w-0"
+              />
             </div>
           </div>
-        )}
+        </div>
 
         {/* Horizontal Progress Indicator */}
         <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 px-4 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/15">
