@@ -1,6 +1,6 @@
 'use client';
 
-const CHUNK_SIZE = 1.5 * 1024 * 1024; // 1.5 MB raw (~2 MB base64, safely under Vercel 4.5 MB limit)
+const CHUNK_SIZE = 600 * 1024; // 600 KB raw (~800 KB base64 — safely under Upstash 1 MB limit & 3x faster mobile start)
 const MAX_VIDEO_SIZE = 30 * 1024 * 1024; // 30 MB max
 
 export async function uploadMediaFile(

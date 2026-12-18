@@ -35,11 +35,25 @@ export default function KalkanHorizontalMenu({
   const [muted, setMuted] = useState(true);
   const [isAutoPlaying, setIsAutoPlaying] = useState(false);
   const isAutoPlayingRef = useRef(false);
+  const [videoReady, setVideoReady] = useState(false);
+  const [videoError, setVideoError] = useState(false);
   const [closing, setClosing] = useState(false);
 
   useEffect(() => {
     isAutoPlayingRef.current = isAutoPlaying;
   }, [isAutoPlaying]);
+
+  const openVideoAt = useCallback((idx: number) => {
+    const isTouchDevice =
+      typeof window !== 'undefined' &&
+      (window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window);
+    setVideoReady(false);
+    setVideoError(false);
+    // On mobile phones, start playing immediately on tap so iOS/Android never freezes on a black frame
+    setIsAutoPlaying(isTouchDevice);
+    isAutoPlayingRef.current = isTouchDevice;
+    setPlayingIdx(idx);
+  }, []);
 
   const dishes = dishesProp && dishesProp.length >= 2 ? dishesProp : SIGNATURE_DISHES;
 
@@ -114,11 +128,13 @@ export default function KalkanHorizontalMenu({
     let touchLastY = 0;
     let rafId = 0;
 
-    // Prime hardware video decoder on open (immediately pause at frame 0 unless user hits Play)
+    // Prime hardware video decoder on open: play immediately on mobile, or decode frame 0 on desktop
     const prime = () => {
+      video.muted = true;
       const p = video.play();
       if (p && typeof p.then === 'function') {
         p.then(() => {
+          setVideoReady(true);
           if (!isAutoPlayingRef.current) {
             video.pause();
             try {
@@ -127,14 +143,24 @@ export default function KalkanHorizontalMenu({
               // ignore
             }
           }
-        }).catch(() => {});
+        }).catch(() => {
+          // If autoplay blocked, still reveal video once data loads so user can tap Play
+        });
       }
     };
-    if (video.readyState >= 1) {
+    const onDataReady = () => {
+      setVideoReady(true);
+      if (isAutoPlayingRef.current && video.paused) {
+        video.play().catch(() => {});
+      }
+    };
+    video.addEventListener('loadeddata', onDataReady);
+    video.addEventListener('canplay', onDataReady);
+    if (video.readyState >= 2) {
+      onDataReady();
       prime();
     } else {
       video.addEventListener('loadedmetadata', prime, { once: true });
-      video.addEventListener('canplay', prime, { once: true });
       video.load();
     }
 
@@ -240,6 +266,8 @@ export default function KalkanHorizontalMenu({
       document.body.style.overflow = prevOverflow;
       video.removeEventListener('seeked', onSeeked);
       video.removeEventListener('loadedmetadata', prime);
+      video.removeEventListener('loadeddata', onDataReady);
+      video.removeEventListener('canplay', onDataReady);
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('touchmove', onTouchMove);
@@ -339,7 +367,7 @@ export default function KalkanHorizontalMenu({
                     {dish.videoUrl && (
                       <button
                         type="button"
-                        onClick={() => setPlayingIdx(i)}
+                        onClick={() => openVideoAt(i)}
                         style={{ borderColor: c3, color: c3 }}
                         aria-label={`Watch ${dish.name} video`}
                         className="inline-flex items-center gap-1.5 px-4 py-3 rounded-full border bg-black/40 hover:bg-[#A52A32] hover:border-[#C5A46D] hover:text-[#FFF1DC] text-xs font-bold uppercase tracking-[0.14em] backdrop-blur-md transition-all hover:scale-105 active:scale-95 shadow-lg"
@@ -360,7 +388,7 @@ export default function KalkanHorizontalMenu({
                   <div
                     className="w-full h-full transition-transform duration-700 hover:scale-105 hover:rotate-6 cursor-pointer"
                     style={{ filter: 'drop-shadow(0 30px 32px rgba(0,0,0,0.65))' }}
-                    onClick={() => (dish.videoUrl ? setPlayingIdx(i) : handleAdd(i))}
+                    onClick={() => (dish.videoUrl ? openVideoAt(i) : handleAdd(i))}
                     title={dish.videoUrl ? 'Click to watch vertical dish video' : 'Click to add to order'}
                   >
                     <KalkanPlateVisual dish={dish} uid={`hmenu${i}`} />
@@ -371,7 +399,7 @@ export default function KalkanHorizontalMenu({
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setPlayingIdx(i);
+                        openVideoAt(i);
                       }}
                       aria-label={`Play ${dish.name} video`}
                       className="absolute bottom-3 right-3 z-20 w-11 h-11 rounded-full bg-[#A52A32]/90 hover:bg-[#be313a] border border-[#C5A46D] text-[#FFF1DC] flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.65)] transition-transform hover:scale-110 active:scale-95"
@@ -400,21 +428,55 @@ export default function KalkanHorizontalMenu({
                 closing ? 'scale-95' : 'scale-100'
               }`}
             >
+              {/* Never-black-screen fallback poster & golden spinner while mobile buffers */}
+              {!videoReady && (
+                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#0d0a08]">
+                  {activeVideoDish.image && (
+                    <img
+                      src={activeVideoDish.image}
+                      alt={activeVideoDish.name}
+                      className="absolute inset-0 w-full h-full object-cover opacity-55 blur-[2px] scale-105"
+                    />
+                  )}
+                  <div className="relative z-10 flex flex-col items-center gap-3 px-6 text-center">
+                    {videoError ? (
+                      <p className="text-xs text-[#FFF1DC] bg-black/75 px-4 py-2 rounded-full border border-[#A52A32]">
+                        Video could not be loaded. Tap Next to continue.
+                      </p>
+                    ) : (
+                      <>
+                        <div className="w-10 h-10 rounded-full border-2 border-[#C5A46D] border-t-transparent animate-spin" />
+                        <span className="text-[11px] uppercase tracking-[0.22em] text-[#FFF1DC] drop-shadow">
+                          Loading Video…
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </div>
+              )}
+
               <video
                 ref={videoRef}
                 key={activeVideoDish.videoUrl}
                 src={activeVideoDish.videoUrl}
                 poster={activeVideoDish.image}
+                autoPlay={isAutoPlaying}
                 muted={muted}
                 playsInline
                 preload="auto"
                 disablePictureInPicture
+                onLoadedData={() => setVideoReady(true)}
+                onPlaying={() => setVideoReady(true)}
+                onError={() => setVideoError(true)}
                 onEnded={() => advanceToNextSignature(playingIdx)}
                 onClick={() => {
                   const v = videoRef.current;
                   if (!v) return;
                   if (v.paused) {
-                    v.play().then(() => setIsAutoPlaying(true)).catch(() => {});
+                    v.play().then(() => {
+                      setVideoReady(true);
+                      setIsAutoPlaying(true);
+                    }).catch(() => {});
                   } else {
                     v.pause();
                     setIsAutoPlaying(false);
