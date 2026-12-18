@@ -416,30 +416,21 @@ export default function KalkanHorizontalMenu({
               isModalOpen && !closing ? 'scale-100' : 'scale-95'
             }`}
           >
-            {/* Poster & golden loader while video buffers */}
+            {/* Clean dish poster underneath while video frame 1 renders (no Loading Video text) */}
             {isModalOpen && !videoReady && (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#0d0a08]">
+              <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#0d0a08] pointer-events-none">
                 {activeVideoDish?.image && (
                   <img
                     src={activeVideoDish.image}
                     alt={activeVideoDish.name}
-                    className="absolute inset-0 w-full h-full object-cover opacity-55 blur-[2px] scale-105"
+                    className="absolute inset-0 w-full h-full object-cover scale-105"
                   />
                 )}
-                <div className="relative z-10 flex flex-col items-center gap-3 px-6 text-center">
-                  {videoError ? (
-                    <p className="text-xs text-[#FFF1DC] bg-black/75 px-4 py-2 rounded-full border border-[#A52A32]">
-                      Video could not be loaded.
-                    </p>
-                  ) : (
-                    <>
-                      <div className="w-10 h-10 rounded-full border-2 border-[#C5A46D] border-t-transparent animate-spin" />
-                      <span className="text-[11px] uppercase tracking-[0.22em] text-[#FFF1DC] drop-shadow">
-                        Loading Video…
-                      </span>
-                    </>
-                  )}
-                </div>
+                {videoError && (
+                  <p className="relative z-10 text-xs text-[#FFF1DC] bg-black/75 px-4 py-2 rounded-full border border-[#A52A32]">
+                    Video could not be loaded.
+                  </p>
+                )}
               </div>
             )}
 
