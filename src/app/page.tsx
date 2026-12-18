@@ -44,6 +44,7 @@ export default function HomePage() {
 
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [videoPreviewProduct, setVideoPreviewProduct] = useState<Product | null>(null);
+  const [videoIsLandscape, setVideoIsLandscape] = useState(false);
   const [addedId, setAddedId] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [reserveOpen, setReserveOpen] = useState(false);
@@ -383,6 +384,7 @@ export default function HomePage() {
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
+                            setVideoIsLandscape(false);
                             setVideoPreviewProduct(product);
                           }}
                           aria-label={`Play ${product.nameEn || product.name} video`}
@@ -494,7 +496,7 @@ export default function HomePage() {
         />
       )}
 
-      {/* Fullscreen Dish Video Lightbox (from Full Menu Play Button) — Vertical on Mobile, Horizontal on Desktop */}
+      {/* Fullscreen Dish Video Lightbox (from Full Menu Play Button) — Zero-Gap Adaptive Layout */}
       {videoPreviewProduct && videoPreviewProduct.videoUrl && (
         <div
           onClick={() => setVideoPreviewProduct(null)}
@@ -502,7 +504,11 @@ export default function HomePage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[380px] md:max-w-4xl max-h-[92dvh] md:max-h-[90vh] flex flex-col bg-[#171310] border border-[#C5A46D]/45 rounded-3xl overflow-hidden shadow-[0_32px_90px_rgba(0,0,0,0.9)]"
+            className={`relative w-full bg-[#171310] border border-[#C5A46D]/45 rounded-3xl overflow-hidden shadow-[0_32px_90px_rgba(0,0,0,0.9)] flex flex-col ${
+              videoIsLandscape
+                ? 'max-w-4xl max-h-[90dvh]'
+                : 'max-w-[380px] max-h-[92dvh] md:max-w-[780px] md:max-h-[86vh] md:flex-row'
+            }`}
           >
             <button
               type="button"
@@ -513,17 +519,14 @@ export default function HomePage() {
               <X className="w-4 h-4 md:w-5 md:h-5" />
             </button>
 
-            {/* Mobile: Vertical 9:16 frame | Desktop (md+): Horizontal 16:9 frame */}
-            <div className="relative w-full aspect-[9/16] max-h-[calc(92dvh-132px)] md:aspect-video md:max-h-[calc(90vh-108px)] bg-black overflow-hidden flex items-center justify-center">
-              {/* Ambient blurred backdrop on desktop in case a vertical clip is viewed in the horizontal theater */}
-              {videoPreviewProduct.image && (
-                <img
-                  src={videoPreviewProduct.image}
-                  alt=""
-                  aria-hidden="true"
-                  className="hidden md:block absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-35 pointer-events-none"
-                />
-              )}
+            {/* Video Container: exact fit with zero sidebars */}
+            <div
+              className={`relative bg-black overflow-hidden flex items-center justify-center shrink-0 ${
+                videoIsLandscape
+                  ? 'w-full aspect-video max-h-[calc(90dvh-116px)]'
+                  : 'w-full aspect-[9/16] max-h-[calc(92dvh-132px)] md:w-[340px] lg:w-[370px] md:max-h-[86vh]'
+              }`}
+            >
               <video
                 src={videoPreviewProduct.videoUrl}
                 poster={videoPreviewProduct.image}
@@ -532,20 +535,93 @@ export default function HomePage() {
                 controls
                 playsInline
                 preload="auto"
-                className="relative z-10 w-full h-full object-cover md:object-contain"
+                onLoadedMetadata={(e) => {
+                  const v = e.currentTarget;
+                  if (v.videoWidth && v.videoHeight) {
+                    setVideoIsLandscape(v.videoWidth > v.videoHeight);
+                  }
+                }}
+                className="w-full h-full object-cover"
               />
             </div>
 
-            <div className="p-4 md:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4 bg-[#120e0c] border-t border-[#C5A46D]/20 shrink-0">
+            {/* Dish Info & Actions Panel */}
+            <div
+              className={`bg-[#120e0c] border-t border-[#C5A46D]/20 flex flex-col justify-between gap-3 ${
+                videoIsLandscape
+                  ? 'p-4 md:p-5 md:flex-row md:items-center md:gap-4 shrink-0'
+                  : 'p-4 md:p-7 md:flex-1 md:border-t-0 md:border-l'
+              }`}
+            >
               <div className="min-w-0">
-                <h3 className="font-jp font-black text-base md:text-xl text-[#FFF1DC] truncate">
+                {!videoIsLandscape && (
+                  <div className="hidden md:flex items-center gap-2 mb-3">
+                    <span className="px-2.5 py-1 rounded-full bg-[#C5A46D]/15 border border-[#C5A46D]/35 text-[10px] uppercase tracking-[0.2em] text-[#C5A46D] font-semibold">
+                      {categories.find((c) => c.id === videoPreviewProduct.categoryId)?.name ||
+                        'Kalkan Signature'}
+                    </span>
+                    <span className="font-jp font-bold text-sm text-[#C5A46D]">
+                      {currency}
+                      {(videoPreviewProduct.discountPrice ?? videoPreviewProduct.price).toFixed(2)}
+                    </span>
+                  </div>
+                )}
+                <h3
+                  className={`font-jp font-black text-[#FFF1DC] ${
+                    videoIsLandscape
+                      ? 'text-base md:text-xl truncate'
+                      : 'text-base md:text-2xl lg:text-3xl leading-tight'
+                  }`}
+                >
                   {videoPreviewProduct.nameEn || videoPreviewProduct.name}
                 </h3>
-                <p className="text-[11px] md:text-xs text-[#FFF1DC]/70 mt-0.5 md:mt-1 line-clamp-1 md:line-clamp-2">
+                <p
+                  className={`text-[#FFF1DC]/70 ${
+                    videoIsLandscape
+                      ? 'text-[11px] md:text-xs mt-0.5 md:mt-1 line-clamp-1 md:line-clamp-2'
+                      : 'text-[11px] md:text-sm mt-1 md:mt-3 line-clamp-1 md:line-clamp-none leading-relaxed'
+                  }`}
+                >
                   {videoPreviewProduct.descriptionEn || videoPreviewProduct.description}
                 </p>
+
+                {!videoIsLandscape && videoPreviewProduct.tags && videoPreviewProduct.tags.length > 0 && (
+                  <div className="hidden md:flex flex-wrap gap-1.5 mt-4">
+                    {videoPreviewProduct.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-2.5 py-1 rounded-full bg-white/5 border border-[#C5A46D]/25 text-[10px] uppercase tracking-[0.14em] text-[#FFF1DC]/75"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
-              <div className="flex items-center gap-2 md:gap-2.5 shrink-0">
+
+              <div
+                className={`flex items-center gap-2 md:gap-2.5 shrink-0 ${
+                  videoIsLandscape ? '' : 'md:flex-col md:items-stretch md:pt-5 md:border-t md:border-[#C5A46D]/15'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    addToCart(videoPreviewProduct, 1, [], []);
+                    setVideoPreviewProduct(null);
+                  }}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-full bg-[#A52A32] hover:bg-[#be313a] border border-[#C5A46D] text-[#FFF1DC] text-[11px] md:text-xs font-bold uppercase tracking-wider shadow-lg transition-all ${
+                    videoIsLandscape
+                      ? 'flex-1 md:flex-none px-4 md:px-5 py-2 md:py-2.5 order-2'
+                      : 'flex-1 md:flex-none px-4 md:px-5 py-2 md:py-3 order-2 md:order-1'
+                  }`}
+                >
+                  <ShoppingBag className="w-3.5 h-3.5" />
+                  <span>
+                    Order · {currency}
+                    {(videoPreviewProduct.discountPrice ?? videoPreviewProduct.price).toFixed(2)}
+                  </span>
+                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -553,23 +629,13 @@ export default function HomePage() {
                     setVideoPreviewProduct(null);
                     setSelectedProduct(p);
                   }}
-                  className="flex-1 md:flex-none px-4 py-2 md:py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-[#C5A46D]/40 text-[#FFF1DC] text-[11px] md:text-xs font-semibold uppercase tracking-wider transition-all"
+                  className={`rounded-full bg-white/5 hover:bg-white/10 border border-[#C5A46D]/40 text-[#FFF1DC] text-[11px] md:text-xs font-semibold uppercase tracking-wider transition-all ${
+                    videoIsLandscape
+                      ? 'flex-1 md:flex-none px-4 py-2 md:py-2.5 order-1'
+                      : 'flex-1 md:flex-none px-4 py-2 md:py-2.5 order-1 md:order-2'
+                  }`}
                 >
                   Details
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    addToCart(videoPreviewProduct, 1, [], []);
-                    setVideoPreviewProduct(null);
-                  }}
-                  className="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 px-4 md:px-5 py-2 md:py-2.5 rounded-full bg-[#A52A32] hover:bg-[#be313a] border border-[#C5A46D] text-[#FFF1DC] text-[11px] md:text-xs font-bold uppercase tracking-wider shadow-lg transition-all"
-                >
-                  <ShoppingBag className="w-3.5 h-3.5" />
-                  <span>
-                    Order · {currency}
-                    {(videoPreviewProduct.discountPrice ?? videoPreviewProduct.price).toFixed(2)}
-                  </span>
                 </button>
               </div>
             </div>
