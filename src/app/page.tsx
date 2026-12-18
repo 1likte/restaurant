@@ -494,26 +494,36 @@ export default function HomePage() {
         />
       )}
 
-      {/* Fullscreen Dish Video Lightbox (from Full Menu Play Button) */}
+      {/* Fullscreen Dish Video Lightbox (from Full Menu Play Button) — Vertical on Mobile, Horizontal on Desktop */}
       {videoPreviewProduct && videoPreviewProduct.videoUrl && (
         <div
           onClick={() => setVideoPreviewProduct(null)}
-          className="fixed inset-0 z-[140] bg-black/90 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8"
+          className="fixed inset-0 z-[140] bg-black/90 backdrop-blur-xl flex items-center justify-center p-3 sm:p-6 md:p-8"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-4xl bg-[#171310] border border-[#C5A46D]/45 rounded-3xl overflow-hidden shadow-[0_32px_90px_rgba(0,0,0,0.9)]"
+            className="relative w-full max-w-[380px] md:max-w-4xl max-h-[92dvh] md:max-h-[90vh] flex flex-col bg-[#171310] border border-[#C5A46D]/45 rounded-3xl overflow-hidden shadow-[0_32px_90px_rgba(0,0,0,0.9)]"
           >
             <button
               type="button"
               onClick={() => setVideoPreviewProduct(null)}
               aria-label="Close dish video"
-              className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/70 hover:bg-[#A52A32] border border-[#C5A46D]/50 text-[#FFF1DC] flex items-center justify-center backdrop-blur-md transition-all"
+              className="absolute top-3 right-3 md:top-4 md:right-4 z-30 w-9 h-9 md:w-10 md:h-10 rounded-full bg-black/70 hover:bg-[#A52A32] border border-[#C5A46D]/50 text-[#FFF1DC] flex items-center justify-center backdrop-blur-md transition-all"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4 md:w-5 md:h-5" />
             </button>
 
-            <div className="relative w-full aspect-video bg-black">
+            {/* Mobile: Vertical 9:16 frame | Desktop (md+): Horizontal 16:9 frame */}
+            <div className="relative w-full aspect-[9/16] max-h-[calc(92dvh-132px)] md:aspect-video md:max-h-[calc(90vh-108px)] bg-black overflow-hidden flex items-center justify-center">
+              {/* Ambient blurred backdrop on desktop in case a vertical clip is viewed in the horizontal theater */}
+              {videoPreviewProduct.image && (
+                <img
+                  src={videoPreviewProduct.image}
+                  alt=""
+                  aria-hidden="true"
+                  className="hidden md:block absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-35 pointer-events-none"
+                />
+              )}
               <video
                 src={videoPreviewProduct.videoUrl}
                 poster={videoPreviewProduct.image}
@@ -522,20 +532,20 @@ export default function HomePage() {
                 controls
                 playsInline
                 preload="auto"
-                className="w-full h-full object-cover"
+                className="relative z-10 w-full h-full object-cover md:object-contain"
               />
             </div>
 
-            <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#120e0c] border-t border-[#C5A46D]/20">
+            <div className="p-4 md:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4 bg-[#120e0c] border-t border-[#C5A46D]/20 shrink-0">
               <div className="min-w-0">
-                <h3 className="font-jp font-black text-lg sm:text-xl text-[#FFF1DC]">
+                <h3 className="font-jp font-black text-base md:text-xl text-[#FFF1DC] truncate">
                   {videoPreviewProduct.nameEn || videoPreviewProduct.name}
                 </h3>
-                <p className="text-xs text-[#FFF1DC]/70 mt-1 line-clamp-2">
+                <p className="text-[11px] md:text-xs text-[#FFF1DC]/70 mt-0.5 md:mt-1 line-clamp-1 md:line-clamp-2">
                   {videoPreviewProduct.descriptionEn || videoPreviewProduct.description}
                 </p>
               </div>
-              <div className="flex items-center gap-2.5 shrink-0">
+              <div className="flex items-center gap-2 md:gap-2.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -543,7 +553,7 @@ export default function HomePage() {
                     setVideoPreviewProduct(null);
                     setSelectedProduct(p);
                   }}
-                  className="px-4 py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-[#C5A46D]/40 text-[#FFF1DC] text-xs font-semibold uppercase tracking-wider transition-all"
+                  className="flex-1 md:flex-none px-4 py-2 md:py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-[#C5A46D]/40 text-[#FFF1DC] text-[11px] md:text-xs font-semibold uppercase tracking-wider transition-all"
                 >
                   Details
                 </button>
@@ -553,7 +563,7 @@ export default function HomePage() {
                     addToCart(videoPreviewProduct, 1, [], []);
                     setVideoPreviewProduct(null);
                   }}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#A52A32] hover:bg-[#be313a] border border-[#C5A46D] text-[#FFF1DC] text-xs font-bold uppercase tracking-wider shadow-lg transition-all"
+                  className="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 px-4 md:px-5 py-2 md:py-2.5 rounded-full bg-[#A52A32] hover:bg-[#be313a] border border-[#C5A46D] text-[#FFF1DC] text-[11px] md:text-xs font-bold uppercase tracking-wider shadow-lg transition-all"
                 >
                   <ShoppingBag className="w-3.5 h-3.5" />
                   <span>
