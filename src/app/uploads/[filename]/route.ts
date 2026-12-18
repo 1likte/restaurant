@@ -6,6 +6,57 @@ import { isCloudDbEnabled, redisGet } from '@/lib/db';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
+/**
+ * Serves a Buffer with full HTTP 206 Partial Content byte-range support.
+ * Required by iOS Safari and Android Chrome for <video> playback and scrubbing.
+ */
+function serveBufferWithRange(req: Request, buf: Buffer, contentType: string): NextResponse {
+  const total = buf.length;
+  const rangeHeader = req.headers.get('range');
+
+  if (rangeHeader) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+    if (match) {
+      let start = match[1] ? parseInt(match[1], 10) : 0;
+      let end = match[2] ? parseInt(match[2], 10) : total - 1;
+
+      if (Number.isNaN(start)) start = 0;
+      if (Number.isNaN(end) || end >= total) end = total - 1;
+
+      if (start >= total || start > end) {
+        return new NextResponse(null, {
+          status: 416,
+          headers: {
+            'Content-Range': `bytes */${total}`,
+          },
+        });
+      }
+
+      const chunk = buf.subarray(start, end + 1);
+      return new NextResponse(new Uint8Array(chunk), {
+        status: 206,
+        headers: {
+          'Content-Type': contentType,
+          'Content-Range': `bytes ${start}-${end}/${total}`,
+          'Accept-Ranges': 'bytes',
+          'Content-Length': String(chunk.length),
+          'Cache-Control': 'public, max-age=31536000, immutable',
+        },
+      });
+    }
+  }
+
+  return new NextResponse(new Uint8Array(buf), {
+    status: 200,
+    headers: {
+      'Content-Type': contentType,
+      'Accept-Ranges': 'bytes',
+      'Content-Length': String(total),
+      'Cache-Control': 'public, max-age=31536000, immutable',
+    },
+  });
+}
+
 export async function GET(
   req: Request,
   { params }: { params: { filename: string } }
@@ -28,14 +79,7 @@ export async function GET(
       else if (ext === '.webm') contentType = 'video/webm';
       else if (ext === '.mov') contentType = 'video/quicktime';
 
-      return new NextResponse(fileBuffer, {
-        status: 200,
-        headers: {
-          'Content-Type': contentType,
-          'Accept-Ranges': 'bytes',
-          'Cache-Control': 'public, max-age=31536000, immutable',
-        },
-      });
+      return serveBufferWithRange(req, fileBuffer, contentType);
     }
 
     // 2. Check Upstash Redis cloud uploads
@@ -44,14 +88,7 @@ export async function GET(
       if (raw) {
         const parsed = JSON.parse(raw) as { contentType: string; base64: string };
         const buf = Buffer.from(parsed.base64, 'base64');
-        return new NextResponse(buf, {
-          status: 200,
-          headers: {
-            'Content-Type': parsed.contentType || 'image/webp',
-            'Accept-Ranges': 'bytes',
-            'Cache-Control': 'public, max-age=31536000, immutable',
-          },
-        });
+        return serveBufferWithRange(req, buf, parsed.contentType || 'image/webp');
       }
     }
 

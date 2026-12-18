@@ -516,9 +516,12 @@ export default function HomePage() {
             <div className="relative w-full aspect-video bg-black">
               <video
                 src={videoPreviewProduct.videoUrl}
+                poster={videoPreviewProduct.image}
                 autoPlay
+                muted
                 controls
                 playsInline
+                preload="auto"
                 className="w-full h-full object-cover"
               />
             </div>

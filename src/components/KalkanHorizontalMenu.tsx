@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { Check, ShoppingBag, Play, X, Volume2, VolumeX, ChevronDown } from 'lucide-react';
+import { Check, ShoppingBag, Play, Pause, X, Volume2, VolumeX, ChevronDown } from 'lucide-react';
 import {
   SIGNATURE_DISHES,
   SignatureDish,
@@ -33,7 +33,13 @@ export default function KalkanHorizontalMenu({
   const [addedId, setAddedId] = useState<string | null>(null);
   const [playingIdx, setPlayingIdx] = useState<number | null>(null);
   const [muted, setMuted] = useState(true);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(false);
+  const isAutoPlayingRef = useRef(false);
   const [closing, setClosing] = useState(false);
+
+  useEffect(() => {
+    isAutoPlayingRef.current = isAutoPlaying;
+  }, [isAutoPlaying]);
 
   const dishes = dishesProp && dishesProp.length >= 2 ? dishesProp : SIGNATURE_DISHES;
 
@@ -71,6 +77,7 @@ export default function KalkanHorizontalMenu({
       setClosing(true);
       setTimeout(() => {
         setPlayingIdx(null);
+        setIsAutoPlaying(false);
         setClosing(false);
         const sec = secRef.current;
         if (!sec) return;
@@ -107,16 +114,18 @@ export default function KalkanHorizontalMenu({
     let touchLastY = 0;
     let rafId = 0;
 
-    // Prime hardware video decoder on open (immediately pause at frame 0)
+    // Prime hardware video decoder on open (immediately pause at frame 0 unless user hits Play)
     const prime = () => {
       const p = video.play();
       if (p && typeof p.then === 'function') {
         p.then(() => {
-          video.pause();
-          try {
-            video.currentTime = 0.01;
-          } catch {
-            // ignore
+          if (!isAutoPlayingRef.current) {
+            video.pause();
+            try {
+              video.currentTime = 0.01;
+            } catch {
+              // ignore
+            }
           }
         }).catch(() => {});
       }
@@ -125,6 +134,8 @@ export default function KalkanHorizontalMenu({
       prime();
     } else {
       video.addEventListener('loadedmetadata', prime, { once: true });
+      video.addEventListener('canplay', prime, { once: true });
+      video.load();
     }
 
     const onSeeked = () => {
@@ -168,6 +179,22 @@ export default function KalkanHorizontalMenu({
     const tick = (now: number) => {
       rafId = requestAnimationFrame(tick);
 
+      const dur = video.duration;
+      if (isAutoPlayingRef.current) {
+        if (dur && !Number.isNaN(dur) && Number.isFinite(dur)) {
+          const prog = clamp(video.currentTime / dur, 0, 1);
+          smoothProgress = prog;
+          targetProgress = prog;
+          if (videoBarRef.current) {
+            videoBarRef.current.style.width = `${(prog * 100).toFixed(1)}%`;
+          }
+          if (scrollHintRef.current) {
+            scrollHintRef.current.style.opacity = '0';
+          }
+        }
+        return;
+      }
+
       smoothProgress += (targetProgress - smoothProgress) * 0.16;
       if (Math.abs(targetProgress - smoothProgress) < 0.0005) {
         smoothProgress = targetProgress;
@@ -180,7 +207,6 @@ export default function KalkanHorizontalMenu({
         scrollHintRef.current.style.opacity = clamp(1 - smoothProgress * 10).toFixed(3);
       }
 
-      const dur = video.duration;
       if (dur && !Number.isNaN(dur) && Number.isFinite(dur)) {
         if (!isSeeking && !video.seeking && now - lastSeekTs >= 32) {
           const desired = clamp(smoothProgress, 0, 0.996) * dur;
@@ -378,12 +404,24 @@ export default function KalkanHorizontalMenu({
                 ref={videoRef}
                 key={activeVideoDish.videoUrl}
                 src={activeVideoDish.videoUrl}
+                poster={activeVideoDish.image}
                 muted={muted}
                 playsInline
                 preload="auto"
                 disablePictureInPicture
+                onEnded={() => advanceToNextSignature(playingIdx)}
+                onClick={() => {
+                  const v = videoRef.current;
+                  if (!v) return;
+                  if (v.paused) {
+                    v.play().then(() => setIsAutoPlaying(true)).catch(() => {});
+                  } else {
+                    v.pause();
+                    setIsAutoPlaying(false);
+                  }
+                }}
                 style={{ transform: 'translate3d(0, 0, 0)' }}
-                className="w-full h-full object-cover will-change-transform"
+                className="w-full h-full object-cover will-change-transform cursor-pointer"
               />
 
               {/* Subtle Top & Bottom Cinema Gradients */}
@@ -405,6 +443,23 @@ export default function KalkanHorizontalMenu({
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
+                    onClick={() => {
+                      const v = videoRef.current;
+                      if (!v) return;
+                      if (v.paused) {
+                        v.play().then(() => setIsAutoPlaying(true)).catch(() => {});
+                      } else {
+                        v.pause();
+                        setIsAutoPlaying(false);
+                      }
+                    }}
+                    aria-label={isAutoPlaying ? 'Pause video' : 'Play video'}
+                    className="w-9 h-9 rounded-full bg-[#A52A32]/85 hover:bg-[#be313a] border border-[#C5A46D]/60 text-[#FFF1DC] flex items-center justify-center backdrop-blur-md transition-all"
+                  >
+                    {isAutoPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setMuted((m) => !m)}
                     aria-label={muted ? 'Unmute video' : 'Mute video'}
                     className="w-9 h-9 rounded-full bg-black/60 hover:bg-black/85 border border-[#C5A46D]/45 text-[#FFF1DC] flex items-center justify-center backdrop-blur-md transition-all"
@@ -413,7 +468,10 @@ export default function KalkanHorizontalMenu({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setPlayingIdx(null)}
+                    onClick={() => {
+                      setIsAutoPlaying(false);
+                      setPlayingIdx(null);
+                    }}
                     aria-label="Close video window"
                     className="w-9 h-9 rounded-full bg-black/60 hover:bg-[#A52A32] border border-[#C5A46D]/45 text-[#FFF1DC] flex items-center justify-center backdrop-blur-md transition-all"
                   >
