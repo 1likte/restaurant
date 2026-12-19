@@ -485,20 +485,6 @@ export default function KalkanHorizontalMenu({
                       )}
                     </button>
 
-                    {/* Small Play Video Button (Only shown when dish has a video) */}
-                    {dish.videoUrl && (
-                      <button
-                        type="button"
-                        onClick={() => openVideoAt(i)}
-                        style={{ borderColor: c3, color: c3 }}
-                        aria-label={`${dish.name} Video ansehen`}
-                        className="inline-flex items-center gap-1.5 px-4 py-3 rounded-full border bg-black/40 hover:bg-[#A52A32] hover:border-[#C5A46D] hover:text-[#FFF1DC] text-xs font-bold uppercase tracking-[0.14em] backdrop-blur-md transition-all hover:scale-105 active:scale-95 shadow-lg"
-                      >
-                        <Play className="w-3.5 h-3.5 fill-current" />
-                        <span>Abspielen</span>
-                      </button>
-                    )}
-
                     <span className="text-xs opacity-70 font-mono">
                       {dish.pieces} · {dish.calories}
                     </span>
