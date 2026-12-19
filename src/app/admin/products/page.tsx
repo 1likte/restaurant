@@ -57,6 +57,7 @@ export default function AdminProductsPage() {
     isFeatured: false,
     tags: [] as string[],
     allergens: [] as string[],
+    optionGroups: [] as ProductOptionGroup[],
     extras: [] as ProductExtra[],
   });
 
@@ -115,6 +116,7 @@ export default function AdminProductsPage() {
       isFeatured: false,
       tags: [],
       allergens: [],
+      optionGroups: [],
       extras: [],
     });
     setModalOpen(true);
@@ -139,7 +141,11 @@ export default function AdminProductsPage() {
       isFeatured: prod.isFeatured,
       tags: prod.tags || [],
       allergens: prod.allergens || [],
-      extras: prod.extras || [],
+      optionGroups: (prod.optionGroups || []).map((g) => ({
+        ...g,
+        options: (g.options || []).map((o) => ({ ...o })),
+      })),
+      extras: (prod.extras || []).map((ex) => ({ ...ex })),
     });
     setModalOpen(true);
   };
@@ -211,14 +217,115 @@ export default function AdminProductsPage() {
     }));
   };
 
-  const handleAddExtra = () => {
-    const name = prompt('Name des Extras (z.B. Extra Trüffel Mayo):');
-    if (!name) return;
-    const priceStr = prompt('Preis in Euro (z.B. 1.50):', '1.50');
-    const price = parseFloat(priceStr || '0') || 0;
+  const handleAddOptionGroup = () => {
     setForm((prev) => ({
       ...prev,
-      extras: [...prev.extras, { id: `ext-${Date.now()}`, name, price }],
+      optionGroups: [
+        ...prev.optionGroups,
+        {
+          id: `grp-${Date.now()}`,
+          title: 'Neue Auswahl',
+          required: true,
+          options: [{ id: `opt-${Date.now()}`, name: 'Standard', priceDelta: 0 }],
+        },
+      ],
+    }));
+  };
+
+  const handleUpdateGroupTitle = (groupId: string, title: string) => {
+    setForm((prev) => ({
+      ...prev,
+      optionGroups: prev.optionGroups.map((g) =>
+        g.id === groupId ? { ...g, title } : g
+      ),
+    }));
+  };
+
+  const handleRemoveOptionGroup = (groupId: string) => {
+    setForm((prev) => ({
+      ...prev,
+      optionGroups: prev.optionGroups.filter((g) => g.id !== groupId),
+    }));
+  };
+
+  const handleAddOptionToGroup = (groupId: string) => {
+    setForm((prev) => ({
+      ...prev,
+      optionGroups: prev.optionGroups.map((g) =>
+        g.id === groupId
+          ? {
+              ...g,
+              options: [
+                ...g.options,
+                { id: `opt-${Date.now()}`, name: '', priceDelta: 0 },
+              ],
+            }
+          : g
+      ),
+    }));
+  };
+
+  const handleUpdateOption = (
+    groupId: string,
+    optionId: string,
+    field: 'name' | 'priceDelta',
+    value: string
+  ) => {
+    setForm((prev) => ({
+      ...prev,
+      optionGroups: prev.optionGroups.map((g) =>
+        g.id === groupId
+          ? {
+              ...g,
+              options: g.options.map((o) =>
+                o.id === optionId
+                  ? {
+                      ...o,
+                      [field]:
+                        field === 'priceDelta'
+                          ? parseFloat(value.replace(',', '.')) || 0
+                          : value,
+                    }
+                  : o
+              ),
+            }
+          : g
+      ),
+    }));
+  };
+
+  const handleRemoveOption = (groupId: string, optionId: string) => {
+    setForm((prev) => ({
+      ...prev,
+      optionGroups: prev.optionGroups.map((g) =>
+        g.id === groupId
+          ? { ...g, options: g.options.filter((o) => o.id !== optionId) }
+          : g
+      ),
+    }));
+  };
+
+  const handleAddExtra = () => {
+    setForm((prev) => ({
+      ...prev,
+      extras: [...prev.extras, { id: `ext-${Date.now()}`, name: '', price: 1.5 }],
+    }));
+  };
+
+  const handleUpdateExtra = (id: string, field: 'name' | 'price', value: string) => {
+    setForm((prev) => ({
+      ...prev,
+      extras: prev.extras.map((ex) =>
+        ex.id === id
+          ? {
+              ...ex,
+              [field]:
+                field === 'price'
+                  ? parseFloat(value.replace(',', '.')) || 0
+                  : value,
+            }
+          : ex
+      ),
     }));
   };
 
@@ -723,6 +830,103 @@ export default function AdminProductsPage() {
                 </div>
               </div>
 
+              {/* Option Groups (e.g. Fleisch-Portion, Bun-Auswahl) */}
+              <div className="space-y-3 p-4 bg-black/30 border border-white/10 rounded-2xl">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-white">
+                    Optionsgruppen / Auswahl ({form.optionGroups.length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleAddOptionGroup}
+                    className="text-xs text-brand-gold hover:underline font-bold"
+                  >
+                    + Gruppe hinzufügen
+                  </button>
+                </div>
+
+                {form.optionGroups.length === 0 ? (
+                  <p className="text-[11px] text-gray-500">
+                    Keine Auswahl-Gruppen (z. B. Fleisch-Portion, Bun-Auswahl).
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {form.optionGroups.map((group) => (
+                      <div
+                        key={group.id}
+                        className="p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5"
+                      >
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            value={group.title}
+                            onChange={(e) => handleUpdateGroupTitle(group.id, e.target.value)}
+                            placeholder="Gruppentitel (z. B. Fleisch-Portion)"
+                            className="flex-1 bg-black/50 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand-gold focus:outline-none focus:border-brand-gold"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleAddOptionToGroup(group.id)}
+                            className="px-2.5 py-1.5 rounded-lg bg-brand-gold/15 hover:bg-brand-gold/25 text-brand-gold text-[11px] font-semibold"
+                          >
+                            + Option
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveOptionGroup(group.id)}
+                            className="px-2 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 text-[11px]"
+                          >
+                            Gruppe löschen
+                          </button>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          {group.options.map((opt) => (
+                            <div key={opt.id} className="flex items-center gap-2">
+                              <input
+                                type="text"
+                                value={opt.name}
+                                onChange={(e) =>
+                                  handleUpdateOption(group.id, opt.id, 'name', e.target.value)
+                                }
+                                placeholder="Option (z. B. Single Beef 180g)"
+                                className="flex-1 bg-black/40 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-brand-gold"
+                              />
+                              <div className="flex items-center gap-1 bg-black/40 border border-white/10 rounded-lg px-2 py-1.5 w-24">
+                                <span className="text-[11px] text-gray-400">+€</span>
+                                <input
+                                  type="number"
+                                  step="0.10"
+                                  min="0"
+                                  value={opt.priceDelta}
+                                  onChange={(e) =>
+                                    handleUpdateOption(
+                                      group.id,
+                                      opt.id,
+                                      'priceDelta',
+                                      e.target.value
+                                    )
+                                  }
+                                  className="w-full bg-transparent text-xs text-white outline-none"
+                                />
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveOption(group.id, opt.id)}
+                                className="p-1.5 text-gray-400 hover:text-brand-red"
+                                title="Option löschen"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               {/* Extras & Toppings */}
               <div className="space-y-2 p-4 bg-black/30 border border-white/10 rounded-2xl">
                 <div className="flex items-center justify-between">
@@ -741,15 +945,30 @@ export default function AdminProductsPage() {
                   {form.extras.map((extra) => (
                     <div
                       key={extra.id}
-                      className="flex items-center justify-between bg-white/5 p-2 rounded-lg text-xs"
+                      className="flex items-center gap-2 bg-white/5 p-2 rounded-lg text-xs"
                     >
-                      <span>
-                        {extra.name} (+€{extra.price.toFixed(2)})
-                      </span>
+                      <input
+                        type="text"
+                        value={extra.name}
+                        onChange={(e) => handleUpdateExtra(extra.id, 'name', e.target.value)}
+                        placeholder="Extra Name (z. B. Trüffel Mayo Dip)"
+                        className="flex-1 bg-black/40 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-brand-gold"
+                      />
+                      <div className="flex items-center gap-1 bg-black/40 border border-white/10 rounded-lg px-2 py-1.5 w-24">
+                        <span className="text-[11px] text-gray-400">+€</span>
+                        <input
+                          type="number"
+                          step="0.10"
+                          min="0"
+                          value={extra.price}
+                          onChange={(e) => handleUpdateExtra(extra.id, 'price', e.target.value)}
+                          className="w-full bg-transparent text-xs text-white outline-none"
+                        />
+                      </div>
                       <button
                         type="button"
                         onClick={() => handleRemoveExtra(extra.id)}
-                        className="text-brand-red hover:underline"
+                        className="text-brand-red hover:underline shrink-0"
                       >
                         Löschen
                       </button>
