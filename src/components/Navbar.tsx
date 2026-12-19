@@ -13,6 +13,9 @@ import {
   Calendar,
   Instagram,
   Facebook,
+  Linkedin,
+  Send,
+  MessageCircle,
 } from 'lucide-react';
 import { useCart } from '@/lib/cart-context';
 import { useSiteData } from '@/lib/use-site-data';
@@ -56,6 +59,54 @@ export default function Navbar({
     { label: 'Speisekarte', href: '/#full' },
     { label: 'Eigene Rolle', href: '/#build' },
   ];
+
+  const normalizeWhatsApp = (raw?: string) => {
+    const v = (raw || '').trim();
+    if (!v) return '';
+    if (v.startsWith('http://') || v.startsWith('https://')) return v;
+    const digits = v.replace(/[^\d]/g, '');
+    return digits ? `https://wa.me/${digits}` : '';
+  };
+
+  const normalizeTelegram = (raw?: string) => {
+    const v = (raw || '').trim();
+    if (!v) return '';
+    if (v.startsWith('http://') || v.startsWith('https://')) return v;
+    return `https://t.me/${v.replace(/^@/, '')}`;
+  };
+
+  const socialItems = [
+    {
+      id: 'whatsapp',
+      label: 'WhatsApp',
+      href: normalizeWhatsApp(content?.whatsappUrl),
+      icon: MessageCircle,
+    },
+    {
+      id: 'telegram',
+      label: 'Telegram',
+      href: normalizeTelegram(content?.telegramUrl),
+      icon: Send,
+    },
+    {
+      id: 'instagram',
+      label: 'Instagram',
+      href: (content?.instagramUrl || '').trim(),
+      icon: Instagram,
+    },
+    {
+      id: 'linkedin',
+      label: 'LinkedIn',
+      href: (content?.linkedinUrl || '').trim(),
+      icon: Linkedin,
+    },
+    {
+      id: 'facebook',
+      label: 'Facebook',
+      href: (content?.facebookUrl || '').trim(),
+      icon: Facebook,
+    },
+  ].filter((item) => Boolean(item.href));
 
   return (
     <>
@@ -109,7 +160,29 @@ export default function Navbar({
           )}
 
           {/* Right Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {/* Desktop Social Media Links (Admin-configured) */}
+            {!isAdmin && socialItems.length > 0 && (
+              <div className="hidden xl:flex items-center gap-1 pr-1 border-r border-[#C5A46D]/20">
+                {socialItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <a
+                      key={item.id}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={item.label}
+                      title={item.label}
+                      className="w-8 h-8 rounded-full bg-white/5 hover:bg-[#C5A46D] border border-[#C5A46D]/25 text-[#FFF1DC]/80 hover:text-[#171310] flex items-center justify-center transition-all"
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                    </a>
+                  );
+                })}
+              </div>
+            )}
+
             {onSearchClick && (
               <button
                 type="button"
@@ -179,36 +252,23 @@ export default function Navbar({
               <span className="text-[10px] uppercase tracking-[0.25em] text-[#C5A46D]">
                 Folge uns
               </span>
-              <div className="flex items-center gap-2.5">
-                <a
-                  href={content?.instagramUrl || 'https://instagram.com/chefyunuskalkan'}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Instagram"
-                  className="w-9 h-9 rounded-full bg-white/5 hover:bg-[#C5A46D] border border-[#C5A46D]/35 text-[#FFF1DC] hover:text-[#171310] flex items-center justify-center transition-all"
-                >
-                  <Instagram className="w-4 h-4" />
-                </a>
-                <a
-                  href={content?.facebookUrl || 'https://facebook.com/chefyunuskalkan'}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Facebook"
-                  className="w-9 h-9 rounded-full bg-white/5 hover:bg-[#C5A46D] border border-[#C5A46D]/35 text-[#FFF1DC] hover:text-[#171310] flex items-center justify-center transition-all"
-                >
-                  <Facebook className="w-4 h-4" />
-                </a>
-                <a
-                  href={content?.tiktokUrl || 'https://tiktok.com/@chefyunuskalkan'}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="TikTok"
-                  className="w-9 h-9 rounded-full bg-white/5 hover:bg-[#C5A46D] border border-[#C5A46D]/35 text-[#FFF1DC] hover:text-[#171310] flex items-center justify-center transition-all"
-                >
-                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07Z" />
-                  </svg>
-                </a>
+              <div className="flex items-center gap-2 flex-wrap justify-end">
+                {socialItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <a
+                      key={item.id}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={item.label}
+                      title={item.label}
+                      className="w-9 h-9 rounded-full bg-white/5 hover:bg-[#C5A46D] border border-[#C5A46D]/35 text-[#FFF1DC] hover:text-[#171310] flex items-center justify-center transition-all"
+                    >
+                      <Icon className="w-4 h-4" />
+                    </a>
+                  );
+                })}
               </div>
             </div>
 

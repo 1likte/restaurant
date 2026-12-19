@@ -785,38 +785,76 @@ export default function AdminContentPage() {
             />
           </section>
 
-          <section className="p-6 bg-[#121217] border border-white/10 rounded-3xl space-y-4">
+          <section className="p-6 bg-[#121217] border border-white/10 rounded-3xl space-y-3.5">
             <h2 className="text-sm uppercase tracking-wider font-bold text-brand-gold flex items-center gap-2">
               <Globe className="w-4 h-4" />
-              Sosyal Medya Linkleri
+              Sosyal Medya &amp; İletişim Hesapları (Header &amp; Kontakt)
             </h2>
-            <label className="block space-y-1">
-              <span className="text-gray-400">Instagram URL</span>
-              <input
-                type="url"
-                value={content.instagramUrl || ''}
-                onChange={(e) => setContent({ ...content, instagramUrl: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#0c0c10] border border-white/10 text-white outline-none focus:border-brand-gold"
-              />
-            </label>
-            <label className="block space-y-1">
-              <span className="text-gray-400">Facebook URL</span>
-              <input
-                type="url"
-                value={content.facebookUrl || ''}
-                onChange={(e) => setContent({ ...content, facebookUrl: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#0c0c10] border border-white/10 text-white outline-none focus:border-brand-gold"
-              />
-            </label>
-            <label className="block space-y-1">
-              <span className="text-gray-400">TikTok URL</span>
-              <input
-                type="url"
-                value={content.tiktokUrl || ''}
-                onChange={(e) => setContent({ ...content, tiktokUrl: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#0c0c10] border border-white/10 text-white outline-none focus:border-brand-gold"
-              />
-            </label>
+            <p className="text-[11px] text-gray-400">
+              Doldurduğunuz hesaplar otomatik olarak üst menüde (Header) ve Kontakt sayfasında görünür.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="block space-y-1">
+                <span className="text-gray-400">WhatsApp (Numara veya https://wa.me/...)</span>
+                <input
+                  type="text"
+                  placeholder="https://wa.me/4915204481954 veya +49 15204481954"
+                  value={content.whatsappUrl || ''}
+                  onChange={(e) => setContent({ ...content, whatsappUrl: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0c0c10] border border-white/10 text-white outline-none focus:border-brand-gold"
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-gray-400">Telegram (https://t.me/... veya @kullanici)</span>
+                <input
+                  type="text"
+                  placeholder="https://t.me/kalkanrestaurant"
+                  value={content.telegramUrl || ''}
+                  onChange={(e) => setContent({ ...content, telegramUrl: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0c0c10] border border-white/10 text-white outline-none focus:border-brand-gold"
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-gray-400">Instagram URL</span>
+                <input
+                  type="text"
+                  placeholder="https://instagram.com/..."
+                  value={content.instagramUrl || ''}
+                  onChange={(e) => setContent({ ...content, instagramUrl: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0c0c10] border border-white/10 text-white outline-none focus:border-brand-gold"
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-gray-400">LinkedIn URL</span>
+                <input
+                  type="text"
+                  placeholder="https://linkedin.com/company/..."
+                  value={content.linkedinUrl || ''}
+                  onChange={(e) => setContent({ ...content, linkedinUrl: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0c0c10] border border-white/10 text-white outline-none focus:border-brand-gold"
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-gray-400">Facebook URL</span>
+                <input
+                  type="text"
+                  placeholder="https://facebook.com/..."
+                  value={content.facebookUrl || ''}
+                  onChange={(e) => setContent({ ...content, facebookUrl: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0c0c10] border border-white/10 text-white outline-none focus:border-brand-gold"
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-gray-400">TikTok URL (Opsiyonel)</span>
+                <input
+                  type="text"
+                  placeholder="https://tiktok.com/@..."
+                  value={content.tiktokUrl || ''}
+                  onChange={(e) => setContent({ ...content, tiktokUrl: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0c0c10] border border-white/10 text-white outline-none focus:border-brand-gold"
+                />
+              </label>
+            </div>
           </section>
         </div>
       </form>

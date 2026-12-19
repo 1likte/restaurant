@@ -13,12 +13,66 @@ import {
   Sparkles,
   Gift,
   ShieldCheck,
-  BellRing
+  BellRing,
+  Instagram,
+  Facebook,
+  Linkedin,
+  MessageCircle,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import Navbar from '@/components/Navbar';
+import { useSiteData } from '@/lib/use-site-data';
 
 export default function ContactPage() {
+  const { content, settings } = useSiteData();
+
+  const normalizeWhatsApp = (raw?: string) => {
+    const v = (raw || '').trim();
+    if (!v) return '';
+    if (v.startsWith('http://') || v.startsWith('https://')) return v;
+    const digits = v.replace(/[^\d]/g, '');
+    return digits ? `https://wa.me/${digits}` : '';
+  };
+
+  const normalizeTelegram = (raw?: string) => {
+    const v = (raw || '').trim();
+    if (!v) return '';
+    if (v.startsWith('http://') || v.startsWith('https://')) return v;
+    return `https://t.me/${v.replace(/^@/, '')}`;
+  };
+
+  const socialChannels = [
+    {
+      id: 'whatsapp',
+      label: 'WhatsApp',
+      href: normalizeWhatsApp(content?.whatsappUrl),
+      icon: MessageCircle,
+    },
+    {
+      id: 'telegram',
+      label: 'Telegram',
+      href: normalizeTelegram(content?.telegramUrl),
+      icon: Send,
+    },
+    {
+      id: 'instagram',
+      label: 'Instagram',
+      href: (content?.instagramUrl || '').trim(),
+      icon: Instagram,
+    },
+    {
+      id: 'linkedin',
+      label: 'LinkedIn',
+      href: (content?.linkedinUrl || '').trim(),
+      icon: Linkedin,
+    },
+    {
+      id: 'facebook',
+      label: 'Facebook',
+      href: (content?.facebookUrl || '').trim(),
+      icon: Facebook,
+    },
+  ].filter((item) => Boolean(item.href));
   // Contact Form State
   const [contactName, setContactName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
@@ -468,6 +522,36 @@ export default function ContactPage() {
             </div>
 
           </div>
+
+          {socialChannels.length > 0 && (
+            <div className="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <span className="text-[10px] uppercase tracking-[0.25em] text-[#d6ad65] font-semibold block">
+                  Social Media &amp; Direktkanäle
+                </span>
+                <p className="text-xs text-gray-400 mt-0.5">
+                  Folgen Sie uns oder schreiben Sie uns direkt über Ihren bevorzugten Kanal.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {socialChannels.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <a
+                      key={item.id}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-[#d6ad65] border border-[#d6ad65]/35 text-xs font-semibold text-[#FFF1DC] hover:text-[#171310] transition-all"
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{item.label}</span>
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
       </main>

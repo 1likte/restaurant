@@ -186,6 +186,9 @@ export interface SiteContent {
   instagramUrl: string;
   facebookUrl: string;
   tiktokUrl: string;
+  whatsappUrl?: string;
+  telegramUrl?: string;
+  linkedinUrl?: string;
   // Admin-editable images & homepage texts (optional: defaults used when empty)
   logoImage?: string;
   headerLogo?: string;
