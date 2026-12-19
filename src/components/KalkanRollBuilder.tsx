@@ -217,7 +217,7 @@ export default function KalkanRollBuilder({
   return (
     <section
       id="build"
-      className="py-24 px-[5vw] bg-gradient-to-b from-[#120e0c] via-[#1a1310] to-[#171310] border-t border-[#C5A46D]/15"
+      className="py-24 px-[5vw] bg-gradient-to-b from-[#120e0c] via-[#1a1310] to-[#171310] border-t border-[#C5A46D]/15 scroll-mt-20"
     >
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-10">

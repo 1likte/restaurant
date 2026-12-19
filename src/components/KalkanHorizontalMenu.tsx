@@ -75,15 +75,55 @@ export default function KalkanHorizontalMenu({
     if (videoUrls.length === 0) return;
 
     let cancelled = false;
+
+    const fetchCompleteVideoBlob = async (url: string): Promise<Blob | null> => {
+      const firstRes = await fetch(url);
+      if (!firstRes.ok || cancelled) return null;
+      const contentType = firstRes.headers.get('content-type') || 'video/mp4';
+
+      // Complete file returned in a single 200 response
+      if (firstRes.status === 200) {
+        return await firstRes.blob();
+      }
+
+      // Chunked HTTP 206 response (videos > 2 MB on Vercel) — reassemble all byte ranges cleanly!
+      if (firstRes.status === 206) {
+        const cr = firstRes.headers.get('content-range') || '';
+        const match = /bytes\s+(\d+)-(\d+)\/(\d+)/i.exec(cr);
+        if (!match) return null;
+
+        const firstEnd = parseInt(match[2], 10);
+        const total = parseInt(match[3], 10);
+        const parts: ArrayBuffer[] = [await firstRes.arrayBuffer()];
+        let offset = firstEnd + 1;
+        const step = 2 * 1024 * 1024; // 2 MB window matching server MAX_STREAM_WINDOW
+
+        while (offset < total && !cancelled) {
+          const end = Math.min(total - 1, offset + step - 1);
+          const partRes = await fetch(url, {
+            headers: { Range: `bytes=${offset}-${end}` },
+          });
+          if (!partRes.ok || cancelled) return null;
+          const buf = await partRes.arrayBuffer();
+          if (buf.byteLength === 0) break;
+          parts.push(buf);
+          offset += buf.byteLength;
+        }
+
+        if (cancelled) return null;
+        return new Blob(parts, { type: contentType });
+      }
+
+      return null;
+    };
+
     const preloadAll = () => {
       videoUrls.forEach(async (url) => {
         if (blobCacheRef.current.has(url) || fetchingUrlsRef.current.has(url)) return;
         fetchingUrlsRef.current.add(url);
         try {
-          const res = await fetch(url);
-          if (!res.ok || cancelled) return;
-          const blob = await res.blob();
-          if (cancelled) return;
+          const blob = await fetchCompleteVideoBlob(url);
+          if (!blob || cancelled) return;
           const objectUrl = URL.createObjectURL(blob);
           blobCacheRef.current.set(url, objectUrl);
         } catch {
@@ -553,8 +593,17 @@ export default function KalkanHorizontalMenu({
                 disablePictureInPicture
                 onLoadedData={() => setVideoReady(true)}
                 onSeeked={() => setVideoReady(true)}
-                onError={() => {
-                  if (isModalOpen) setVideoError(true);
+                onError={(e) => {
+                  if (!isModalOpen) return;
+                  const v = e.currentTarget;
+                  // If a cached blob URL failed for any reason, automatically retry with direct streaming URL
+                  if (activeVideoDish?.videoUrl && v.getAttribute('src')?.startsWith('blob:')) {
+                    blobCacheRef.current.delete(activeVideoDish.videoUrl);
+                    v.setAttribute('src', activeVideoDish.videoUrl);
+                    v.load();
+                    return;
+                  }
+                  setVideoError(true);
                 }}
                 style={{ transform: 'translate3d(0, 0, 0)' }}
                 className="w-full h-full object-cover will-change-transform"

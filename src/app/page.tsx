@@ -55,6 +55,12 @@ export default function HomePage() {
 
   useEffect(() => {
     setMounted(true);
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    if (!window.location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    }
   }, []);
 
   useEffect(() => {
@@ -102,6 +108,19 @@ export default function HomePage() {
         setCategories(dCat.categories || []);
         setSettings(dSet.settings || null);
         setSiteContent(dCont.content || null);
+
+        // If navigated with a hash (e.g. from /contact -> /#build), re-align scroll after dynamic menu grid renders
+        const hash = window.location.hash?.replace('#', '');
+        if (hash && hash !== 'hero') {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              const target = document.getElementById(hash);
+              if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
+            });
+          });
+        }
       } catch (err) {
         console.error('Failed to load restaurant data', err);
       }
