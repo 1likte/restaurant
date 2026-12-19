@@ -400,7 +400,7 @@
   "categories": [
     {
       "id": "burgers",
-      "name": "Gourmet Burgers",
+      "name": "Gourmet-Burger",
       "nameEn": "Gourmet Burgers",
       "nameTr": "Gurme Burgerler",
       "slug": "burgers",
@@ -409,7 +409,7 @@
     },
     {
       "id": "sushi",
-      "name": "Sushi & Rolls",
+      "name": "Sushi & Rollen",
       "nameEn": "Sushi & Maki Rolls",
       "nameTr": "Suşi ve Rolller",
       "slug": "sushi",
@@ -418,7 +418,7 @@
     },
     {
       "id": "salads",
-      "name": "Fresh Salads",
+      "name": "Frische Salate",
       "nameEn": "Fresh Asian Salads",
       "nameTr": "Taze Salatalar",
       "slug": "salads",
@@ -427,7 +427,7 @@
     },
     {
       "id": "starters",
-      "name": "Starters & Bites",
+      "name": "Vorspeisen & Snacks",
       "nameEn": "Starters & Bites",
       "nameTr": "Başlangıçlar",
       "slug": "starters",
@@ -436,7 +436,7 @@
     },
     {
       "id": "drinks",
-      "name": "Drinks & Cocktails",
+      "name": "Getränke & Cocktails",
       "nameEn": "Drinks & Cocktails",
       "nameTr": "İçecekler ve Kokteyller",
       "slug": "drinks",
@@ -454,7 +454,7 @@
     },
     {
       "id": "offers",
-      "name": "Special Offers",
+      "name": "Spezialangebote",
       "nameEn": "Special Offers",
       "nameTr": "Özel Fırsatlar",
       "slug": "offers",
@@ -769,7 +769,7 @@
   ],
   "settings": {
     "restaurantName": "Kalkan Restaurant",
-    "slogan": "The Art of Japanese Cuisine",
+    "slogan": "Die Kunst der japanischen Küche",
     "phone": "+49 15204481954",
     "email": "kontakt@kalkan-restaurant.de",
     "address": "Hauptstraße 192",
@@ -811,12 +811,12 @@
     "footerLogo": "/images/kairo-master-emblem.png",
     "heroImage2": "",
     "brandName": "KALKAN RESTAURANT",
-    "brandTagline": "Every Bite. A Different World.",
-    "brandSubtitle": "The Art of Japanese Cuisine",
-    "assemblyTitle": "PRECISION IN EVERY LAYER",
-    "fullMenuTitle": "Full Menu",
-    "rollBuilderTitle": "Build Your Own Sushi Roll",
-    "finaleTitle": "SIX SIGNATURES. ONE EXTRAORDINARY EXPERIENCE.",
+    "brandTagline": "Jeder Bissen. Eine eigene Welt.",
+    "brandSubtitle": "Die Kunst der japanischen Küche",
+    "assemblyTitle": "PRÄZISION IN JEDER SCHICHT",
+    "fullMenuTitle": "Speisekarte",
+    "rollBuilderTitle": "Stelle deine eigene Sushi-Rolle zusammen",
+    "finaleTitle": "SECHS SIGNATUREN. EIN AUSSERGEWÖHNLICHES ERLEBNIS.",
     "sections": {
       "loader": true,
       "tour": true,
@@ -831,12 +831,12 @@
         "id": "kalkan-sig-salmon",
         "name": "Salmon Sensation",
         "jp": "サーモン極",
-        "description": "Silky Norwegian salmon slices draped over warm seasoned Koshihikari rice, finished with toasted sesame and crisp scallions.",
+        "description": "Seidige norwegische Lachsscheiben auf warmem Koshihikari-Reis, verfeinert mit geröstetem Sesam und knackigen Frühlingszwiebeln.",
         "ingredients": [
-          "Salmon",
-          "Seasoned Rice",
-          "Toasted Sesame",
-          "Scallions"
+          "Lachs",
+          "Shari-Reis",
+          "Gerösteter Sesam",
+          "Frühlingszwiebeln"
         ],
         "colors": [
           "#C84C32",
@@ -850,22 +850,22 @@
           "richness": 78
         },
         "calories": "310 kcal",
-        "pieces": "6 pcs",
+        "pieces": "6 Stk.",
         "image": "/uploads/1797300930995-c61df7cf776b92b2b2e77f29ece78c78.jpg"
       },
       {
         "id": "kalkan-sig-emerald",
         "name": "California Ceviche",
         "jp": "創作セビーチェ",
-        "description": "Silky salmon tartare, sweet snow crab, ripe mango, and crisp cucumber tossed in bright ponzu sauce, finished with creamy cheese mayo, tobiko, and fresh wasabi.",
+        "description": "Zartes Lachs-Tatar, süße Schneekrabbe, reife Mango und knackige Gurke in frischer Ponzu-Soße, vollendet mit cremiger Frischkäse-Mayo, Tobiko und frischem Wasabi.",
         "ingredients": [
-          "Snow Crab",
-          "Cheese",
-          "Salmon Tartare",
+          "Schneekrabbe",
+          "Frischkäse",
+          "Lachs-Tatar",
           "Mango",
-          "Cucumber",
-          "Ponzu Sauce",
-          "Cheese Mayo",
+          "Gurke",
+          "Ponzu-Soße",
+          "Frischkäse-Mayo",
           "Tobiko",
           "Wasabi"
         ],
@@ -881,19 +881,19 @@
           "richness": 82
         },
         "calories": "295 kcal",
-        "pieces": "8 pcs",
+        "pieces": "8 Stk.",
         "image": "/uploads/1797302022679-766b74377b96cacaf89f8c6c907da9af.jpg"
       },
       {
         "id": "kalkan-sig-tempura",
         "name": "Golden Tempura",
         "jp": "黄金の天ぷら",
-        "description": "Feather-light panko tiger shrimp tempura glazed with a delicate ribbon of yuzu mayonnaise and fine spring scallions.",
+        "description": "Federleichte Panko-Tigergarnelen-Tempura, glasiert mit feiner Yuzu-Mayonnaise und zarten Frühlingszwiebeln.",
         "ingredients": [
-          "Tiger Shrimp",
+          "Tigergarnelen",
           "Panko",
-          "Scallions",
-          "Yuzu Mayo"
+          "Frühlingszwiebeln",
+          "Yuzu-Mayo"
         ],
         "colors": [
           "#99501D",
@@ -907,22 +907,22 @@
           "richness": 94
         },
         "calories": "410 kcal",
-        "pieces": "6 pcs",
+        "pieces": "6 Stk.",
         "image": "/uploads/1797301928904-1c1adc557f8bef082f1e52ee2c7531ec.jpg"
       },
       {
         "id": "kalkan-sig-midnight",
         "name": "Philadelphia",
         "jp": "フィラデルフィアロール",
-        "description": "Silky fresh salmon and creamy cheese rolled with crisp cucumber and seasoned sushi rice, finished with toasted sesame and scallions.",
+        "description": "Zarter frischer Lachs und cremiger Frischkäse gerollt mit knackiger Gurke und gewürztem Sushi-Reis, verfeinert mit geröstetem Sesam und Frühlingszwiebeln.",
         "ingredients": [
-          "Salmon",
-          "Cucumber",
-          "Cheese",
-          "Scallions",
-          "Sushi Rice",
+          "Lachs",
+          "Gurke",
+          "Frischkäse",
+          "Frühlingszwiebeln",
+          "Sushi-Reis",
           "Nori",
-          "Sesame",
+          "Sesam",
           "Tobiko",
           "Wasabi"
         ],
@@ -938,20 +938,20 @@
           "richness": 86
         },
         "calories": "340 kcal",
-        "pieces": "8 pcs",
+        "pieces": "8 Stk.",
         "image": "/uploads/1797301712767-4f3d762abf7098975b88945ac5b9c2f9.jpg"
       },
       {
         "id": "kalkan-sig-tokyo",
-        "name": "Warm Seafood Salad",
+        "name": "Warmer Meeresfrüchte-Salat",
         "jp": "温製シーフードサラダ",
-        "description": "Scallops, shrimp, and squid cooked in a sweet sesame chili sauce, served with seasonal greens.",
+        "description": "Jakobsmuscheln, Garnelen und Tintenfisch in süßer Sesam-Chili-Soße, serviert mit saisonalem Salat.",
         "ingredients": [
-          "Scallops",
-          "Shrimp",
-          "Squid",
-          "Sweet Sesame Chili Sauce",
-          "Seasonal Greens"
+          "Jakobsmuscheln",
+          "Garnelen",
+          "Tintenfisch",
+          "Süße Sesam-Chili-Soße",
+          "Saisonaler Salat"
         ],
         "colors": [
           "#721D22",
@@ -965,19 +965,19 @@
           "richness": 90
         },
         "calories": "460 kcal",
-        "pieces": "1 pcs",
+        "pieces": "1 Stk.",
         "image": "/uploads/1797301572454-fb7dfabdb8ed23c806555e14a6d759af.jpg"
       },
       {
         "id": "kalkan-sig-1797301120409",
-        "name": "Crimson Tuna ",
+        "name": "Crimson Tuna",
         "jp": "本鮪の赤身",
-        "description": "Deep-red bluefin tuna sashimi cut to melt-in-mouth perfection, served with freshly grated wasabi, pickled ginger, and aged soy droplets.",
+        "description": "Tiefrotes Blauflossen-Thunfisch-Sashimi, zart auf der Zunge schmelzend, serviert mit frisch geriebenem Wasabi, eingelegtem Ingwer und gereifter Sojasoße.",
         "ingredients": [
-          "Bluefin Tuna",
-          "Fresh Wasabi",
-          "Pickled Ginger",
-          "Aged Soy"
+          "Blauflossen-Thunfisch",
+          "Frischer Wasabi",
+          "Eingelegter Ingwer",
+          "Gereifte Sojasoße"
         ],
         "colors": [
           "#721D22",
@@ -991,7 +991,7 @@
           "richness": 85
         },
         "calories": "320 kcal",
-        "pieces": "8 pcs",
+        "pieces": "8 Stk.",
         "image": "/uploads/1797301132817-6e9ed4ddaf6637a804ef21642a8bda89.jpg"
       }
     ]

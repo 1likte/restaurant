@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Search,
   ShoppingBag,
@@ -15,6 +16,8 @@ import {
   Clock,
   Maximize2,
   Play,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { Product, Category, RestaurantSettings, SiteContent } from '@/lib/types';
 import { useCart } from '@/lib/cart-context';
@@ -27,6 +30,7 @@ import KalkanSushiAssembly from '@/components/KalkanSushiAssembly';
 import KalkanHorizontalMenu from '@/components/KalkanHorizontalMenu';
 import KalkanRollBuilder from '@/components/KalkanRollBuilder';
 import KalkanFinale from '@/components/KalkanFinale';
+import { localizeCategoryDe, localizeTagDe } from '@/lib/de-display';
 import confetti from 'canvas-confetti';
 
 export default function HomePage() {
@@ -45,6 +49,27 @@ export default function HomePage() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [videoPreviewProduct, setVideoPreviewProduct] = useState<Product | null>(null);
   const [videoIsLandscape, setVideoIsLandscape] = useState(false);
+  const [videoMuted, setVideoMuted] = useState(true);
+  const [videoPaused, setVideoPaused] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!videoPreviewProduct) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setVideoPreviewProduct(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [videoPreviewProduct]);
   const [addedId, setAddedId] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [reserveOpen, setReserveOpen] = useState(false);
@@ -313,7 +338,7 @@ export default function HomePage() {
                     : 'bg-transparent text-[#FFF1DC]/80 border-[#C5A46D]/35 hover:border-[#C5A46D]'
                 }`}
               >
-                {cat.name}
+                {localizeCategoryDe(cat.name)}
               </button>
             ))}
           </div>
@@ -328,8 +353,9 @@ export default function HomePage() {
               {filteredProducts.map((product) => {
                 const price = product.discountPrice ?? product.price;
                 const isAdded = addedId === product.id;
-                const catName =
-                  categories.find((c) => c.id === product.categoryId)?.name || product.categoryId;
+                const catName = localizeCategoryDe(
+                  categories.find((c) => c.id === product.categoryId)?.name || product.categoryId
+                );
 
                 return (
                   <article
@@ -392,6 +418,8 @@ export default function HomePage() {
                           onClick={(e) => {
                             e.stopPropagation();
                             setVideoIsLandscape(false);
+                            setVideoMuted(true);
+                            setVideoPaused(false);
                             setVideoPreviewProduct(product);
                           }}
                           aria-label={`${product.name} Video abspielen`}
@@ -480,8 +508,8 @@ export default function HomePage() {
         />
       )}
 
-      {/* Floating Order Pill (visible when items are in cart) */}
-      {totalItemsCount > 0 && (
+      {/* Floating Order Pill (visible when items are in cart and no video modal is open) */}
+      {totalItemsCount > 0 && !videoPreviewProduct && (
         <button
           type="button"
           onClick={() => setIsCartOpen(true)}
@@ -503,11 +531,14 @@ export default function HomePage() {
         />
       )}
 
-      {/* Fullscreen Dish Video Lightbox (from Full Menu Play Button) — Zero-Gap Adaptive Layout */}
-      {videoPreviewProduct && videoPreviewProduct.videoUrl && (
+      {/* Fullscreen Dish Video Lightbox (from Full Menu Play Button) — Portaled to document.body at z-[9999] */}
+      {mounted &&
+        videoPreviewProduct &&
+        videoPreviewProduct.videoUrl &&
+        createPortal(
         <div
           onClick={() => setVideoPreviewProduct(null)}
-          className="fixed inset-0 z-[140] bg-black/90 backdrop-blur-xl flex items-center justify-center p-3 sm:p-6 md:p-8"
+          className="fixed inset-0 z-[9999] bg-black/92 backdrop-blur-xl flex items-center justify-center p-3 sm:p-6 md:p-8"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -517,31 +548,54 @@ export default function HomePage() {
                 : 'max-w-[380px] max-h-[92dvh] md:max-w-[780px] md:max-h-[86vh] md:flex-row'
             }`}
           >
-            <button
-              type="button"
-              onClick={() => setVideoPreviewProduct(null)}
-              aria-label="Gericht-Video schließen"
-              className="absolute top-3 right-3 md:top-4 md:right-4 z-30 w-9 h-9 md:w-10 md:h-10 rounded-full bg-black/70 hover:bg-[#A52A32] border border-[#C5A46D]/50 text-[#FFF1DC] flex items-center justify-center backdrop-blur-md transition-all"
-            >
-              <X className="w-4 h-4 md:w-5 md:h-5" />
-            </button>
+            <div className="absolute top-3 right-3 md:top-4 md:right-4 z-30 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setVideoMuted((m) => !m)}
+                aria-label={videoMuted ? 'Ton einschalten' : 'Ton stummschalten'}
+                className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-black/70 hover:bg-black/90 border border-[#C5A46D]/50 text-[#FFF1DC] flex items-center justify-center backdrop-blur-md transition-all"
+              >
+                {videoMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => setVideoPreviewProduct(null)}
+                aria-label="Gericht-Video schließen"
+                className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-black/70 hover:bg-[#A52A32] border border-[#C5A46D]/50 text-[#FFF1DC] flex items-center justify-center backdrop-blur-md transition-all"
+              >
+                <X className="w-4 h-4 md:w-5 md:h-5" />
+              </button>
+            </div>
 
-            {/* Video Container: exact fit with zero sidebars */}
+            {/* Video Container: exact fit with zero sidebars & zero native browser control clutter */}
             <div
-              className={`relative bg-black overflow-hidden flex items-center justify-center shrink-0 ${
+              className={`relative bg-black overflow-hidden flex items-center justify-center shrink-0 cursor-pointer ${
                 videoIsLandscape
                   ? 'w-full aspect-video max-h-[calc(90dvh-116px)]'
                   : 'w-full aspect-[9/16] max-h-[calc(92dvh-132px)] md:w-[340px] lg:w-[370px] md:max-h-[86vh]'
               }`}
+              onClick={(e) => {
+                const v = e.currentTarget.querySelector('video');
+                if (!v) return;
+                if (v.paused) {
+                  v.play().then(() => setVideoPaused(false)).catch(() => {});
+                } else {
+                  v.pause();
+                  setVideoPaused(true);
+                }
+              }}
             >
               <video
                 src={videoPreviewProduct.videoUrl}
                 poster={videoPreviewProduct.image}
                 autoPlay
-                muted
-                controls
+                loop
+                muted={videoMuted}
                 playsInline
                 preload="auto"
+                disablePictureInPicture
+                onPlay={() => setVideoPaused(false)}
+                onPause={() => setVideoPaused(true)}
                 onLoadedMetadata={(e) => {
                   const v = e.currentTarget;
                   if (v.videoWidth && v.videoHeight) {
@@ -550,6 +604,13 @@ export default function HomePage() {
                 }}
                 className="w-full h-full object-cover"
               />
+              {videoPaused && (
+                <div className="absolute inset-0 flex items-center justify-center bg-black/25 pointer-events-none">
+                  <div className="w-14 h-14 rounded-full bg-black/70 border border-[#C5A46D] text-[#FFF1DC] flex items-center justify-center shadow-2xl">
+                    <Play className="w-6 h-6 fill-current ml-0.5" />
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Dish Info & Actions Panel */}
@@ -564,8 +625,10 @@ export default function HomePage() {
                 {!videoIsLandscape && (
                   <div className="hidden md:flex items-center gap-2 mb-3">
                     <span className="px-2.5 py-1 rounded-full bg-[#C5A46D]/15 border border-[#C5A46D]/35 text-[10px] uppercase tracking-[0.2em] text-[#C5A46D] font-semibold">
-                      {categories.find((c) => c.id === videoPreviewProduct.categoryId)?.name ||
-                        'Kalkan Signatur'}
+                      {localizeCategoryDe(
+                        categories.find((c) => c.id === videoPreviewProduct.categoryId)?.name ||
+                          'Kalkan Signatur'
+                      )}
                     </span>
                     <span className="font-jp font-bold text-sm text-[#C5A46D]">
                       {currency}
@@ -599,7 +662,7 @@ export default function HomePage() {
                         key={tag}
                         className="px-2.5 py-1 rounded-full bg-white/5 border border-[#C5A46D]/25 text-[10px] uppercase tracking-[0.14em] text-[#FFF1DC]/75"
                       >
-                        {tag}
+                        {localizeTagDe(tag)}
                       </span>
                     ))}
                   </div>
@@ -647,7 +710,8 @@ export default function HomePage() {
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Quick Search Modal */}

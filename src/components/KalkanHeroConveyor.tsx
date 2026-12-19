@@ -7,6 +7,7 @@ import {
   SignatureDish,
   signatureToProduct,
 } from '@/lib/kalkan-plates';
+import { localizeDishDe } from '@/lib/de-display';
 import KalkanPlateVisual from '@/components/KalkanPlateVisual';
 import { useCart } from '@/lib/cart-context';
 import confetti from 'canvas-confetti';
@@ -49,7 +50,10 @@ export default function KalkanHeroConveyor({
   const visibleRef = useRef(true);
   const dragStateRef = useRef({ sx: 0, st0: 0, lx: 0, lt: 0, v: 0 });
 
-  const dishes = dishesProp && dishesProp.length >= 2 ? dishesProp : SIGNATURE_DISHES;
+  const dishes = useMemo(
+    () => (dishesProp && dishesProp.length >= 2 ? dishesProp : SIGNATURE_DISHES).map(localizeDishDe),
+    [dishesProp]
+  );
   const safeIdx = activeIdx >= dishes.length ? 0 : activeIdx;
   const currentDish: SignatureDish = dishes[safeIdx];
 

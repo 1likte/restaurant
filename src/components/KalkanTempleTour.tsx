@@ -143,6 +143,11 @@ export default function KalkanTempleTour({
         smoothProgress = targetProgress;
       }
 
+      // Watchdog: never allow isSeeking to freeze if a browser drops a seeked event
+      if (isSeeking && now - lastSeekTs > 150) {
+        isSeeking = false;
+      }
+
       // Seek-gated decoding: never overwhelm the video decoder with overlapping seeks
       if (duration > 0 && !isSeeking && !video.seeking && now - lastSeekTs >= 36) {
         const desiredTime = clamp(smoothProgress, 0, 0.996) * duration;
